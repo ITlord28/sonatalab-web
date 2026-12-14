@@ -1,0 +1,53 @@
+:root {
+  /* Surfaces — warm sheet-music ivory & pure white */
+  --bg: #fffdf7;
+  --surface: #ffffff;
+  --surface-alt: #fbf6e9;
+  --surface-hover: #f7eed6;
+  --border: #ecdfb9;
+  --border-strong: #d9c387;
+
+  /* Burnished gold & amber accents */
+  --gold-700: #8f6505;
+  --gold-600: #b58208;
+  --gold-500: #c9971a;
+  --gold-400: #dfb547;
+  --gold-300: #ebd07c;
+  --gold-100: #f9efc9;
+  --gold-50: #fdf8e6;
+
+  /* Ink — espresso-sepia for WCAG AA contrast on ivory */
+  --ink: #272014;
+  --ink-secondary: #5c4f3a;
+  --ink-muted: #827359;
+
+  /* Chart data colors harmonized with white & gold */
+  --chart-pitch: #b58208;
+  --chart-note: #e5c35e;
+  --chart-note-border: #a37407;
+  --chart-loud: #a4532a;
+  --chart-onset: #2d6f73;
+  --chart-band: rgba(201, 151, 26, 0.22);
+
+  /* Semantic states */
+  --ok-bg: #eef7f1;
+  --ok-ink: #1e6b40;
+  --warn-bg: #fef5e3;
+  --warn-ink: #8f5b00;
+  --err-bg: #fdf0ee;
+  --err-ink: #9c2b23;
+
+  /* Geometry & shadows */
+  --radius-sm: 8px;
+  --radius: 14px;
+  --radius-lg: 20px;
+  --shadow-sm: 0 1px 3px rgba(96, 70, 12, 0.06);
+  --shadow-md: 0 6px 22px rgba(108, 78, 12, 0.08);
+
+  /* Typography */
+  --font-sans: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-display: 'Playfair Display', Georgia, 'Times New Roman', serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  --container: 1180px;
+}

@@ -1,0 +1,277 @@
+{
+  "acoustic_guitar": {
+    "name": "Acoustic Guitar",
+    "origin": "Lớp IRMAS gồm guitar acoustic phương Tây, trong đó guitar cổ điển có truyền thống Tây Ban Nha.",
+    "community": "Có mặt trong nhiều truyền thống biểu diễn. Danh mục chưa gán nhạc cụ này cho một dân tộc cụ thể.",
+    "contexts": [
+      "Cổ điển",
+      "Folk",
+      "Pop acoustic"
+    ],
+    "works": [
+      "Asturias (Leyenda), bản chuyển soạn cho guitar",
+      "Recuerdos de la Alhambra"
+    ],
+    "sources": [
+      {
+        "title": "UPF-MTG, bộ dữ liệu IRMAS",
+        "url": "https://www.upf.edu/web/mtg/irmas"
+      },
+      {
+        "title": "Danh mục của nhóm, src/knowledge/instruments_culture.json",
+        "url": null
+      }
+    ]
+  },
+  "cello": {
+    "name": "Cello",
+    "origin": "Cello thuộc họ vĩ cầm châu Âu, phát triển trong truyền thống chế tác nhạc cụ dây tại Ý.",
+    "community": "Có mặt trong nhiều truyền thống biểu diễn. Danh mục chưa gán nhạc cụ này cho một dân tộc cụ thể.",
+    "contexts": [
+      "Độc tấu cổ điển",
+      "Tứ tấu dây",
+      "Giao hưởng"
+    ],
+    "works": [
+      "Cello Suite số 1, BWV 1007",
+      "Cello Concerto in E Minor, Op. 85"
+    ],
+    "sources": [
+      {
+        "title": "UPF-MTG, bộ dữ liệu IRMAS",
+        "url": "https://www.upf.edu/web/mtg/irmas"
+      },
+      {
+        "title": "Danh mục của nhóm, src/knowledge/instruments_culture.json",
+        "url": null
+      }
+    ]
+  },
+  "dan_bau": {
+    "name": "Đàn bầu",
+    "origin": "Việt Nam.",
+    "community": "Gắn với truyền thống của người Kinh ở Việt Nam, trong đó có hát xẩm.",
+    "contexts": [
+      "Hát xẩm",
+      "Độc tấu đàn bầu"
+    ],
+    "works": [
+      "Lý Cây Bông (bản đàn bầu được ghi trong nguồn của nhóm)",
+      "Ru Con (bản đàn bầu được ghi trong nguồn của nhóm)"
+    ],
+    "sources": [
+      {
+        "title": "Viện Âm nhạc Việt Nam, Bau monochord",
+        "url": "https://www.vienamnhac.vn/vietnamese-music-space/museum/musical-instruments/bau-monochord-%E2%80%93-chordophone"
+      },
+      {
+        "title": "Horniman Museum, hiện vật đàn bầu",
+        "url": "https://www.horniman.ac.uk/object/2013.41.1/"
+      },
+      {
+        "title": "Bảo tàng tỉnh Điện Biên, nhạc cụ truyền thống của các dân tộc",
+        "url": "https://baotang.svhttdl.dienbien.gov.vn/portal/pages/2025-08-06/VAI-TRO-CUA-NHAC-CU-TRUYEN-THONG-TRONG-DOI-SONG-DA.aspx"
+      },
+      {
+        "title": "Danh mục của nhóm, src/knowledge/instruments_culture.json",
+        "url": null
+      }
+    ]
+  },
+  "dan_nhi": {
+    "name": "Erhu (họ đàn nhị)",
+    "origin": "Trung Quốc, theo nhãn bản thu ChMusic được dùng để huấn luyện.",
+    "community": "Truyền thống âm nhạc Trung Hoa trong ChMusic. Phiên bản Việt Nam cùng họ cần dữ liệu xác nhận riêng.",
+    "contexts": [
+      "Độc tấu nhạc truyền thống Trung Quốc"
+    ],
+    "works": [
+      "Ao Bao Xiang Hui",
+      "Er Xing Qian Li"
+    ],
+    "sources": [
+      {
+        "title": "Gong và cộng sự, ChMusic, Bảng 1",
+        "url": "https://arxiv.org/abs/2108.08470"
+      }
+    ]
+  },
+  "dan_tranh": {
+    "name": "Guzheng (họ đàn tranh)",
+    "origin": "Trung Quốc, theo nhãn bản thu ChMusic được dùng để huấn luyện.",
+    "community": "Truyền thống âm nhạc Trung Hoa trong ChMusic. Phiên bản Việt Nam cùng họ cần dữ liệu xác nhận riêng.",
+    "contexts": [
+      "Độc tấu nhạc truyền thống Trung Quốc"
+    ],
+    "works": [
+      "Yu Zhou Chang Wan",
+      "Han Jiang Yun"
+    ],
+    "sources": [
+      {
+        "title": "Gong và cộng sự, ChMusic, Bảng 1",
+        "url": "https://arxiv.org/abs/2108.08470"
+      }
+    ]
+  },
+  "dan_ty_ba": {
+    "name": "Pipa (họ đàn tỳ bà)",
+    "origin": "Trung Quốc, theo nhãn bản thu ChMusic được dùng để huấn luyện.",
+    "community": "Truyền thống âm nhạc Trung Hoa trong ChMusic. Phiên bản Việt Nam cùng họ cần dữ liệu xác nhận riêng.",
+    "contexts": [
+      "Độc tấu nhạc truyền thống Trung Quốc"
+    ],
+    "works": [
+      "Shi Mian Mai Fu",
+      "Xian Zi Yun"
+    ],
+    "sources": [
+      {
+        "title": "Gong và cộng sự, ChMusic, Bảng 1",
+        "url": "https://arxiv.org/abs/2108.08470"
+      }
+    ]
+  },
+  "flute": {
+    "name": "Flute",
+    "origin": "Sáo ngang hòa nhạc thuộc truyền thống dàn nhạc châu Âu. Lớp này là sáo Tây trong IRMAS.",
+    "community": "Có mặt trong nhiều truyền thống biểu diễn. Danh mục chưa gán nhạc cụ này cho một dân tộc cụ thể.",
+    "contexts": [
+      "Thính phòng",
+      "Giao hưởng",
+      "Jazz"
+    ],
+    "works": [
+      "Flute Concerto in G Major, K. 313",
+      "Prélude à l’après-midi d’un faune"
+    ],
+    "sources": [
+      {
+        "title": "UPF-MTG, bộ dữ liệu IRMAS",
+        "url": "https://www.upf.edu/web/mtg/irmas"
+      },
+      {
+        "title": "Danh mục của nhóm, src/knowledge/instruments_culture.json",
+        "url": null
+      }
+    ]
+  },
+  "piano": {
+    "name": "Piano",
+    "origin": "Bartolomeo Cristofori phát triển những piano đầu tiên ở Florence, Ý, khoảng năm 1700.",
+    "community": "Có mặt trong nhiều truyền thống biểu diễn. Danh mục chưa gán nhạc cụ này cho một dân tộc cụ thể.",
+    "contexts": [
+      "Độc tấu cổ điển",
+      "Thính phòng",
+      "Jazz"
+    ],
+    "works": [
+      "Für Elise, WoO 59",
+      "Sonata giọng Rê thứ, K. 9 của Domenico Scarlatti"
+    ],
+    "sources": [
+      {
+        "title": "UPF-MTG, bộ dữ liệu IRMAS",
+        "url": "https://www.upf.edu/web/mtg/irmas"
+      },
+      {
+        "title": "Danh mục của nhóm, src/knowledge/instruments_culture.json",
+        "url": null
+      },
+      {
+        "title": "The Met, Grand Piano của Bartolomeo Cristofori",
+        "url": "https://www.metmuseum.org/art/collection/search/501788"
+      }
+    ]
+  },
+  "sao_truc": {
+    "name": "Dizi (họ sáo trúc)",
+    "origin": "Trung Quốc, theo nhãn bản thu ChMusic được dùng để huấn luyện.",
+    "community": "Truyền thống âm nhạc Trung Hoa trong ChMusic. Phiên bản Việt Nam cùng họ cần dữ liệu xác nhận riêng.",
+    "contexts": [
+      "Độc tấu nhạc truyền thống Trung Quốc"
+    ],
+    "works": [
+      "Hong Mei Zan",
+      "Shan Hu Song"
+    ],
+    "sources": [
+      {
+        "title": "Gong và cộng sự, ChMusic, Bảng 1",
+        "url": "https://arxiv.org/abs/2108.08470"
+      }
+    ]
+  },
+  "saxophone": {
+    "name": "Saxophone",
+    "origin": "Saxophone do nhà chế tác người Bỉ Adolphe Sax phát triển trong thế kỷ 19 tại Pháp.",
+    "community": "Có mặt trong nhiều truyền thống biểu diễn. Danh mục chưa gán nhạc cụ này cho một dân tộc cụ thể.",
+    "contexts": [
+      "Jazz",
+      "Big band",
+      "Hòa tấu kèn"
+    ],
+    "works": [
+      "Take Five (Paul Desmond)",
+      "Body and Soul (bản thu của Coleman Hawkins)"
+    ],
+    "sources": [
+      {
+        "title": "UPF-MTG, bộ dữ liệu IRMAS",
+        "url": "https://www.upf.edu/web/mtg/irmas"
+      },
+      {
+        "title": "Danh mục của nhóm, src/knowledge/instruments_culture.json",
+        "url": null
+      }
+    ]
+  },
+  "trumpet": {
+    "name": "Trumpet",
+    "origin": "Lớp kèn trumpet trong IRMAS thuộc họ kèn đồng phương Tây.",
+    "community": "Có mặt trong nhiều truyền thống biểu diễn. Danh mục chưa gán nhạc cụ này cho một dân tộc cụ thể.",
+    "contexts": [
+      "Giao hưởng",
+      "Hòa tấu kèn",
+      "Jazz"
+    ],
+    "works": [
+      "Trumpet Concerto in E-flat Major của Joseph Haydn",
+      "So What (bản thu Miles Davis)"
+    ],
+    "sources": [
+      {
+        "title": "UPF-MTG, bộ dữ liệu IRMAS",
+        "url": "https://www.upf.edu/web/mtg/irmas"
+      },
+      {
+        "title": "Danh mục của nhóm, src/knowledge/instruments_culture.json",
+        "url": null
+      }
+    ]
+  },
+  "violin": {
+    "name": "Violin",
+    "origin": "Violin hiện đại phát triển trong truyền thống chế tác đàn dây ở Bắc Ý.",
+    "community": "Có mặt trong nhiều truyền thống biểu diễn. Danh mục chưa gán nhạc cụ này cho một dân tộc cụ thể.",
+    "contexts": [
+      "Độc tấu cổ điển",
+      "Tứ tấu dây",
+      "Giao hưởng"
+    ],
+    "works": [
+      "Bốn mùa, Op. 8 của Vivaldi",
+      "Violin Concerto in D Major, Op. 35 của Tchaikovsky"
+    ],
+    "sources": [
+      {
+        "title": "UPF-MTG, bộ dữ liệu IRMAS",
+        "url": "https://www.upf.edu/web/mtg/irmas"
+      },
+      {
+        "title": "Danh mục của nhóm, src/knowledge/instruments_culture.json",
+        "url": null
+      }
+    ]
+  }
+}

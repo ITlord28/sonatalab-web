@@ -1,0 +1,237 @@
+@import './theme/tokens.css';
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+a {
+  color: var(--gold-700);
+  text-decoration: none;
+}
+a:hover {
+  text-decoration: underline;
+}
+
+button,
+input,
+select {
+  font-family: inherit;
+  font-size: inherit;
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible {
+  outline: 2px solid var(--gold-600);
+  outline-offset: 2px;
+}
+
+/* Shared layout utilities */
+.container {
+  max-width: var(--container);
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+.page {
+  padding: 32px 0 64px;
+  min-height: calc(100vh - 72px);
+}
+
+/* Hairline musical staff motif (5 golden lines) */
+.staff-lines {
+  background-image: repeating-linear-gradient(
+    to bottom,
+    rgba(181, 130, 8, 0.13) 0px,
+    rgba(181, 130, 8, 0.13) 1px,
+    transparent 1px,
+    transparent 11px
+  );
+  background-size: 100% 55px;
+  background-repeat: no-repeat;
+}
+
+/* Surfaces */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
+}
+
+.card-warm {
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+/* Buttons */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 18px;
+  border-radius: 10px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--ink);
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+  white-space: nowrap;
+}
+
+.btn:hover:not(:disabled) {
+  background: var(--surface-alt);
+  border-color: var(--gold-500);
+}
+
+.btn:disabled {
+  opacity: 0.52;
+  cursor: not-allowed;
+}
+
+.btn-primary {
+  background: var(--gold-600);
+  border-color: var(--gold-600);
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: var(--gold-700);
+  border-color: var(--gold-700);
+}
+
+.btn-soft {
+  background: var(--gold-100);
+  border-color: var(--gold-300);
+  color: var(--gold-700);
+}
+
+.btn-soft:hover:not(:disabled) {
+  background: var(--gold-300);
+  color: var(--ink);
+}
+
+.btn-sm {
+  padding: 6px 12px;
+  font-size: 13.5px;
+  border-radius: 8px;
+}
+
+/* Pills / Badges */
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 500;
+  background: var(--gold-50);
+  border: 1px solid var(--border);
+  color: var(--ink-secondary);
+}
+
+.pill-gold {
+  background: var(--gold-100);
+  border-color: var(--gold-300);
+  color: var(--gold-700);
+}
+
+.pill-teal {
+  background: #eaf4f5;
+  border-color: #b7d7da;
+  color: #21595d;
+}
+
+/* Headings */
+.display-title {
+  font-family: var(--font-display);
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  line-height: 1.2;
+  color: var(--ink);
+  margin: 0;
+}
+
+.section-title {
+  font-family: var(--font-display);
+  font-size: 24px;
+  font-weight: 600;
+  color: var(--ink);
+  margin: 0 0 8px;
+}
+
+.muted {
+  color: var(--ink-muted);
+}
+
+.secondary {
+  color: var(--ink-secondary);
+}
+
+/* Inline help tooltip trigger */
+.help-dot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 1px solid var(--border-strong);
+  background: var(--surface-alt);
+  color: var(--gold-700);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 0;
+}
+.help-dot:hover {
+  background: var(--gold-100);
+}
+
+/* Error / Notice banner */
+.banner-err {
+  background: var(--err-bg);
+  border: 1px solid #ecc6c2;
+  color: var(--err-ink);
+  padding: 12px 16px;
+  border-radius: var(--radius-sm);
+  font-size: 14px;
+}
+
+.banner-warn {
+  background: var(--warn-bg);
+  border: 1px solid var(--gold-300);
+  color: var(--warn-ink);
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  font-size: 13.5px;
+}
+
+@media (max-width: 768px) {
+  .container {
+    padding: 0 16px;
+  }
+  .page {
+    padding: 20px 0 48px;
+  }
+}

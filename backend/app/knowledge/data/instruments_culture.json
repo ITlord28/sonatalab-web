@@ -1,0 +1,310 @@
+{
+  "dan_bau": {
+    "instrument_name": "Đàn Bầu",
+    "alternative_names": ["Độc Huyền Cầm", "Monochord"],
+    "ethnicity": "Dân tộc Kinh (Việt Nam)",
+    "cultural_origin": "Nhạc cụ cổ truyền thuần Việt độc nhất vô nhị, phát tích từ vùng châu thổ sông Hồng (thế kỷ 18).",
+    "genres_and_contexts": [
+      "Hát Xẩm",
+      "Chèo cổ",
+      "Ca Trù",
+      "Đờn Ca Tài Tử Nam Bộ",
+      "Dân ca Quan họ",
+      "Dàn nhạc Dân tộc Đương đại"
+    ],
+    "playing_techniques": [
+      "Gảy bồi âm tự nhiên (Harmonic flageolet)",
+      "Uốn cần đàn nhấn cao độ (Pitch bend up)",
+      "Chùng cần đàn hạ cao độ (Pitch bend down)",
+      "Rung vòi tạo âm rung biểu cảm (Vibrato)"
+    ],
+    "famous_songs": [
+      "Ru Con (Dân ca Nam Bộ)",
+      "Lý Cây Bông",
+      "Lý Qua Cầu",
+      "Bèo Dạt Mây Trôi",
+      "Lý Ngựa Ô",
+      "Ngày Sau Sẽ Ra Sao"
+    ],
+    "prominent_artists": ["NSƯT Ngô Trà My", "NS Phạm Đức Thành", "NSƯT Nguyễn Huyền Ly", "Nguyễn Trọng Điềm"]
+  },
+  "dan_nhi": {
+    "instrument_name": "Đàn Nhị",
+    "alternative_names": ["Đàn Cò", "Erhu"],
+    "ethnicity": "Dân tộc Kinh, Tày, Nùng, Chăm (Việt Nam) & Cộng đồng Á Đông",
+    "cultural_origin": "Xuất hiện lâu đời trong âm nhạc truyền thống Á Đông, gắn với không gian tín ngưỡng và sân khấu tuồng chèo.",
+    "genres_and_contexts": [
+      "Hát Chèo Bắc Bộ",
+      "Hát Tuồng (Hát Bội)",
+      "Nhã Nhạc Cung Đình Huế",
+      "Nhạc Lễ Nam Bộ",
+      "Đờn Ca Tài Tử"
+    ],
+    "playing_techniques": [
+      "Kéo vĩ luồn dây (Bowed string)",
+      "Vuốt ngón lướt âm (Glissando)",
+      "Rung ngón tay trái (Vibrato)",
+      "Ngắt tiếng dứt khoát (Staccato)"
+    ],
+    "famous_songs": [
+      "Cung Đàn Đất Nước",
+      "Tiếng Nhị Đêm Mưa",
+      "Sai Ma (Chiến Mã Phi Nước Đại)",
+      "Tình Quê Hương"
+    ],
+    "prominent_artists": ["NSND Thế Dân", "NSƯT Thế Vĩ", "Min Hui Fen"]
+  },
+  "dan_tranh": {
+    "instrument_name": "Đàn Tranh",
+    "alternative_names": ["Đàn Thập Lục (16 dây)", "Guzheng / Zither"],
+    "ethnicity": "Dân tộc Kinh, Hoa (Việt Nam) & Đông Á",
+    "cultural_origin": "Nhạc cụ cung đình và thính phòng quý tộc, du nhập và bản địa hóa sâu sắc trong văn hóa Việt qua nhiều thế kỷ.",
+    "genres_and_contexts": [
+      "Nhã Nhạc Cung Đình Huế",
+      "Đờn Ca Tài Tử & Cải Lương Nam Bộ",
+      "Ca Huế thính phòng",
+      "Hòa tấu Dân tộc đương đại"
+    ],
+    "playing_techniques": [
+      "Gảy móng đồi mồi (Pluck transient)",
+      "Vê ngón (Tremolo)",
+      "Vuốt dây lướt nốt (Glissando)",
+      "Rung nhấn tay trái tạo bán âm (Bending)"
+    ],
+    "famous_songs": [
+      "Lưu Thủy Kim Tiền",
+      "Dạ Cổ Hoài Lang",
+      "Xuân Giang Hoa Nguyệt Dạ",
+      "Khúc Ca Ban Chiều"
+    ],
+    "prominent_artists": ["GS.TS Trần Văn Khê", "NSƯT Hải Phượng", "Nguyễn Châu Giang"]
+  },
+  "dan_ty_ba": {
+    "instrument_name": "Đàn Tỳ Bà",
+    "alternative_names": ["Pipa", "Pear-shaped Lute"],
+    "ethnicity": "Dân tộc Kinh, Hoa (Việt Nam & Đông Á)",
+    "cultural_origin": "Nhạc cụ dây gảy hình quả lê quý tộc, giữ vị trí then chốt trong dàn nhạc cung đình thời Lê, Nguyễn.",
+    "genres_and_contexts": [
+      "Nhã Nhạc Cung Đình",
+      "Hát Tuồng Cổ",
+      "Âm nhạc Thính phòng Huế",
+      "Độc tấu Cổ điển Á Đông"
+    ],
+    "playing_techniques": [
+      "Vê ngón liên thanh tốc độ cao (Tremolo)",
+      "Đánh móng sắc cạnh (Sharp Attack)",
+      "Gảy móc luân phiên (Tán - Đàn)",
+      "Búng dây bật âm"
+    ],
+    "famous_songs": [
+      "Thập Diện Mai Phục",
+      "Bá Vương Biệt Cơ",
+      "Cổ Bản Cung Đình",
+      "Tỳ Bà Hành"
+    ],
+    "prominent_artists": ["NSƯT Vũ Mai Phương", "Liu Dehai", "Wu Man"]
+  },
+  "sao_truc": {
+    "instrument_name": "Sáo Trúc",
+    "alternative_names": ["Địch Tử", "Dizi / Bamboo Flute"],
+    "ethnicity": "Dân tộc Kinh, Mường, Tày, Thái (Việt Nam & Á Đông)",
+    "cultural_origin": "Gắn liền với đồng quê, bờ tre, lưng trâu và tâm hồn người nông dân Việt Nam từ thuở dựng nước.",
+    "genres_and_contexts": [
+      "Dân ca Đồng bằng Bắc Bộ",
+      "Hát Then miền núi",
+      "Hát Chèo & Ca trù",
+      "Độc tấu Hòa tấu nhạc nhẹ dân gian"
+    ],
+    "playing_techniques": [
+      "Thổi màng rung tạo âm ngân rè mộc (Membrane resonance)",
+      "Đánh lưỡi đơn / lưỡi kép (Single/Double tonguing)",
+      "Rung hơi bụng (Breath vibrato)",
+      "Vuốt hơi lướt nốt"
+    ],
+    "famous_songs": [
+      "Tình Ca Tây Bắc",
+      "Tiếng Gọi Bản Mường",
+      "Cô Gái Vót Chông",
+      "Xuân Về Bản Mèo",
+      "Anh Vẫn Hành Quân"
+    ],
+    "prominent_artists": ["NSND Đinh Thìn", "NSƯT Đức Dũng", "NSƯT Bùi Công Thơm"]
+  },
+  "acoustic_guitar": {
+    "instrument_name": "Acoustic Guitar",
+    "alternative_names": ["Guitar Thùng", "Classical Guitar"],
+    "ethnicity": "Tây Ban Nha / Châu Âu (Phương Tây)",
+    "cultural_origin": "Phát triển từ nhạc cụ đàn Vihuela và Lute thời Phục Hưng Tây Ban Nha, trở thành nhạc cụ phổ biến nhất thế giới.",
+    "genres_and_contexts": [
+      "Flamenco Tây Ban Nha",
+      "Classical Guitar Cổ điển",
+      "Folk & Country",
+      "Pop, Rock, Ballad"
+    ],
+    "playing_techniques": [
+      "Gảy ngón (Fingerpicking / Arpeggio)",
+      "Quạt chả đệm hợp âm (Strumming)",
+      "Chặn lòng bàn tay (Palm mute)",
+      "Bồi âm nhân tạo (Artificial harmonics)"
+    ],
+    "famous_songs": [
+      "Romance de Amor",
+      "Asturias (Isaac Albéniz)",
+      "Hotel California (Eagles)",
+      "Tears in Heaven (Eric Clapton)"
+    ],
+    "prominent_artists": ["Andrés Segovia", "Paco de Lucía", "Tommy Emmanuel"]
+  },
+  "piano": {
+    "instrument_name": "Piano",
+    "alternative_names": ["Dương Cầm", "Pianoforte"],
+    "ethnicity": "Ý / Châu Âu (Phương Tây)",
+    "cultural_origin": "Được phát minh bởi Bartolomeo Cristofori tại Ý vào khoảng năm 1700, mệnh danh là 'Vua của các loại nhạc cụ'.",
+    "genres_and_contexts": [
+      "Nhạc Cổ điển (Baroque, Cổ điển, Lãng mạn)",
+      "Jazz & Blues",
+      "Pop, R&B, Ballad đương đại",
+      "Nhạc phim (Soundtracks)"
+    ],
+    "playing_techniques": [
+      "Búa gõ dây phím (Hammer striking)",
+      "Nhấn bàn đạp ngân vang (Sustain pedal)",
+      "Ngắt phím dứt khoát (Staccato)",
+      "Chạy ngón liên tục (Legato / Cadenza)"
+    ],
+    "famous_songs": [
+      "Für Elise (Beethoven)",
+      "Moonlight Sonata (Ánh Trăng - Beethoven)",
+      "Nocturne Op.9 No.2 (Chopin)",
+      "Clair de Lune (Debussy)"
+    ],
+    "prominent_artists": ["Chopin", "Liszt", "Lang Lang", "Yiruma", "Đặng Thái Sơn"]
+  },
+  "violin": {
+    "instrument_name": "Violin",
+    "alternative_names": ["Vĩ Cầm", "Fiddle"],
+    "ethnicity": "Ý / Châu Âu (Phương Tây)",
+    "cultural_origin": "Xuất hiện vào thế kỷ 16 tại miền bắc nước Ý, gắn liền với các nghệ nhân huyền thoại dòng họ Stradivari và Guarneri.",
+    "genres_and_contexts": [
+      "Dàn nhạc Giao hưởng Cổ điển",
+      "Tứ tấu Thính phòng (String Quartet)",
+      "Folk Fiddle truyền thống Ailen / Mỹ",
+      "Nhạc phim & Đương đại"
+    ],
+    "playing_techniques": [
+      "Kéo vĩ liên tục (Bowing legato)",
+      "Búng dây bằng ngón tay (Pizzicato)",
+      "Rung ngón tay trái biểu cảm (Vibrato)",
+      "Rung vĩ nhảy trên dây (Spiccato)"
+    ],
+    "famous_songs": [
+      "Bốn Mùa (The Four Seasons - Vivaldi)",
+      "Czardas (Vittorio Monti)",
+      "Canon in D (Pachelbel)",
+      "Theme from Schindler's List (John Williams)"
+    ],
+    "prominent_artists": ["Niccolò Paganini", "Itzhak Perlman", "Hilary Hahn", "David Garrett"]
+  },
+  "cello": {
+    "instrument_name": "Cello",
+    "alternative_names": ["Violoncello", "Trung Cầm"],
+    "ethnicity": "Ý / Châu Âu (Phương Tây)",
+    "cultural_origin": "Phát triển song song với violin tại Ý, đóng vai trò giọng nam trầm (Tenor/Bass) trong bộ dây giao hưởng.",
+    "genres_and_contexts": [
+      "Giao hưởng Thính phòng",
+      "Cello Solo & Concerto",
+      "Nhạc phim điện ảnh",
+      "Cello Rock / Crossover"
+    ],
+    "playing_techniques": [
+      "Kéo vĩ âm trầm đầy đặn (Full-bodied bowing)",
+      "Rung ngón tay trầm sâu (Deep vibrato)",
+      "Vuốt ngón (Glissando)",
+      "Búng dây đệm nhịp (Pizzicato bassline)"
+    ],
+    "famous_songs": [
+      "Cello Suite No.1 in G major (J.S. Bach)",
+      "The Swan (Thiên Nga - Saint-Saëns)",
+      "Elgar Cello Concerto in E minor",
+      "Cello Concerto in B minor (Dvořák)"
+    ],
+    "prominent_artists": ["Yo-Yo Ma", "Mstislav Rostropovich", "Jacqueline du Pré", "Hauser (2CELLOS)"]
+  },
+  "flute": {
+    "instrument_name": "Flute",
+    "alternative_names": ["Sáo Tây", "Western Concert Flute"],
+    "ethnicity": "Đức / Châu Âu (Phương Tây)",
+    "cultural_origin": "Phát triển từ sáo gỗ cổ đại, được nghệ nhân Theobald Boehm người Đức hoàn thiện với hệ thống phím bấm kim loại vào thế kỷ 19.",
+    "genres_and_contexts": [
+      "Dàn nhạc Giao hưởng Gỗ - Đồng (Woodwinds)",
+      "Nhạc Thính phòng Cổ điển",
+      "Jazz Flute",
+      "Nhạc phim thần tiên, huyền ảo"
+    ],
+    "playing_techniques": [
+      "Thổi ngang miệng ống không dăm kèn (Embouchure blow)",
+      "Đánh lưỡi đôi/ba (Double/Triple tonguing)",
+      "Rung hơi tự nhiên (Diaphragm vibrato)",
+      "Thổi vọt bồi âm cao vút (Overblowing)"
+    ],
+    "famous_songs": [
+      "Badinerie (Orchestral Suite No.2 - J.S. Bach)",
+      "Dance of the Blessed Spirits (Gluck)",
+      "Flute Concerto in G major (Mozart)",
+      "Morning Mood (Peer Gynt - Grieg)"
+    ],
+    "prominent_artists": ["James Galway", "Emmanuel Pahud", "Jean-Pierre Rampal"]
+  },
+  "saxophone": {
+    "instrument_name": "Saxophone",
+    "alternative_names": ["Kèn Sax", "Sax"],
+    "ethnicity": "Bỉ / Pháp (Phương Tây)",
+    "cultural_origin": "Được sáng chế bởi Adolphe Sax (người Bỉ) tại Paris năm 1846, kết hợp thân đồng của kèn đồng và dăm đơn gỗ của kèn clarinet.",
+    "genres_and_contexts": [
+      "Nhạc Jazz & Blues (Linh hồn của nhạc Jazz)",
+      "Big Band & Swing",
+      "Pop, R&B, Soul",
+      "Dàn nhạc quân nhạc & Hòa nhạc giao hưởng"
+    ],
+    "playing_techniques": [
+      "Ngậm dăm thổi uốn nốt (Pitch bending / Lip slurs)",
+      "Rung môi gợi cảm (Sub-tone vibrato)",
+      "Thổi nghẹt âm (Growling / Slap tonguing)",
+      "Luyến nốt mượt mà (Glissando)"
+    ],
+    "famous_songs": [
+      "Careless Whisper (George Michael)",
+      "Take Five (Dave Brubeck / Paul Desmond)",
+      "Baker Street (Gerry Rafferty)",
+      "The Pink Panther Theme (Henry Mancini)",
+      "Hạ Trắng (Trần Mạnh Tuấn)"
+    ],
+    "prominent_artists": ["Charlie Parker", "John Coltrane", "Kenny G", "Trần Mạnh Tuấn"]
+  },
+  "trumpet": {
+    "instrument_name": "Trumpet",
+    "alternative_names": ["Kèn Trompet", "Kèn Đồng Âm Cao"],
+    "ethnicity": "Châu Âu Cổ Đại / Phương Tây",
+    "cultural_origin": "Một trong những nhạc cụ cổ nhất lịch sử loài người, từ kèn hiệu lệnh chiến trận thời La Mã đến kèn 3 van hiện đại thế kỷ 19.",
+    "genres_and_contexts": [
+      "Giao hưởng Cổ điển (Dẫn dắt cao trào dàn nhạc)",
+      "Jazz Điệu Nghệ (Dixieland, Bebop)",
+      "Hành khúc Quân nhạc",
+      "Salsa, Funk, Latin Jazz"
+    ],
+    "playing_techniques": [
+      "Rung môi vào búp kèn (Buzzing embouchure)",
+      "Gắn bầu giảm âm (Mute / Wah-wah pedal)",
+      "Đánh lưỡi nhanh dồn dập (Flutter-tonguing)",
+      "Thổi nốt cao xuyên thấu (Screaming lead)"
+    ],
+    "famous_songs": [
+      "What a Wonderful World (Louis Armstrong)",
+      "Haydn Trumpet Concerto in E-flat major",
+      "A Love Supreme (Miles Davis)",
+      "Taps (Tiếng kèn tưởng niệm)"
+    ],
+    "prominent_artists": ["Louis Armstrong", "Miles Davis", "Dizzy Gillespie", "Wynton Marsalis"]
+  }
+}
+

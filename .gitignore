@@ -1,0 +1,15 @@
+# Python virtual environments & caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Node modules (frontend/dist IS tracked so teammates can run without Node.js)
+frontend/node_modules/
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+*.log
+.env

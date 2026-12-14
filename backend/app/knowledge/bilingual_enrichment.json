@@ -1,0 +1,338 @@
+{
+  "dan_bau": {
+    "name": {"vi": "Đàn Bầu", "en": "Đàn Bầu (Vietnamese Monochord)"},
+    "region_group": "vietnam",
+    "family": "plucked_string",
+    "play_mode": "monophonic",
+    "pitch_band": [55, 84],
+    "pitch_range_label": "G3 – C6",
+    "image_credit": "Wikimedia Commons / local curated asset",
+    "quick_guide": {
+      "how_it_sounds": {
+        "vi": "Âm thanh ngân dài, trong và mềm mại như giọng hát. Điểm nhận diện rõ nhất là tiếng luyến láy uốn cong cao độ liên tục giữa các nốt.",
+        "en": "Singing, vocal-like sustained tone. Its unmistakable hallmark is continuous, fluid pitch bending between notes."
+      },
+      "how_played": {
+        "vi": "Chỉ có đúng 1 dây đàn. Tay phải gảy chạm bồi âm bằng que gảy, tay trái bẻ hoặc thả cần đàn đàn hồi để nâng/hạ cao độ.",
+        "en": "Built with a single string. The right hand plucks natural harmonics while the left hand flexes a flexible stem to bend the pitch up and down."
+      },
+      "easy_tip": {
+        "vi": "Trên biểu đồ Cao độ, Đàn Bầu hiện ra thành các đường cong mượt (nhiều cờ luyến ~) thay vì bậc thang vuông vức như Piano.",
+        "en": "On the Pitch chart, Đàn Bầu draws smooth curved glides (flagged ~) instead of flat staircase steps like Piano."
+      }
+    },
+    "origin_en": "Indigenous Vietnamese single-string instrument originating in the Red River Delta, documented since the 18th century.",
+    "community_en": "Closely tied to the Kinh (Viet) musical heritage across northern, central, and southern Vietnam, including Hát Xẩm and traditional folk ensembles.",
+    "contexts_en": ["Hát Xẩm", "Chèo folk theatre", "Ca Trù", "Đờn Ca Tài Tử", "Quan Họ folk singing", "Contemporary Vietnamese folk orchestra"],
+    "techniques_en": ["Natural harmonic plucking (flageolet)", "Stem pitch bend up", "Stem pitch drop", "Expressive stem vibrato"],
+    "works_en": ["Ru Con (Southern Vietnamese Lullaby)", "Lý Cây Bông", "Lý Qua Cầu", "Bèo Dạt Mây Trôi", "Lý Ngựa Ô"]
+  },
+  "dan_nhi": {
+    "name": {"vi": "Đàn Nhị (Họ Nhị hồ / Erhu)", "en": "Đàn Nhị / Erhu (Two-String Fiddle)"},
+    "region_group": "east_asia",
+    "family": "bowed_string",
+    "play_mode": "monophonic",
+    "pitch_band": [62, 93],
+    "pitch_range_label": "D4 – A6",
+    "image_credit": "Wikimedia Commons / The Met",
+    "quick_guide": {
+      "how_it_sounds": {
+        "vi": "Tiếng kéo vĩ da diết, sâu lắng và hơi khàn ấm, rất giàu cảm xúc giống giọng nói trầm bổng.",
+        "en": "Expressive, poignant bowed tone with a warm, slightly reedy resonance reminiscent of a human singing voice."
+      },
+      "how_played": {
+        "vi": "Gồm 2 dây đàn, lông vĩ luồn kẹt giữa hai dây; tay trái bấm trực tiếp trên dây không cần phím cứng nên dễ vuốt nốt và rung âm.",
+        "en": "Two strings with the bow hair threaded between them; fingers press the strings directly without a fingerboard, enabling expressive slides and vibrato."
+      },
+      "easy_tip": {
+        "vi": "Lưu ý học thuật: tập dữ liệu huấn luyện lớp này sử dụng bản ghi độc tấu Erhu từ bộ ChMusic (cùng họ âm sắc với Đàn Nhị Việt Nam).",
+        "en": "Dataset note: training recordings for this class come from solo Erhu in ChMusic (same acoustic bowed-fiddle family as Vietnamese Đàn Nhị)."
+      }
+    },
+    "origin_en": "East Asian two-string spiked fiddle tradition (ChMusic training recordings feature Chinese Erhu; Vietnamese Đàn Nhị belongs to the same family).",
+    "community_en": "Deeply rooted in East Asian traditional music and Vietnamese theatre/ceremonial ensembles (Kinh, Tày, Nùng, Chăm).",
+    "contexts_en": ["Traditional East Asian solo", "Northern Chèo theatre", "Tuồng classical opera", "Huế royal court music", "Đờn Ca Tài Tử"],
+    "techniques_en": ["Inner-hair bowing", "Finger glissando slides", "Left-hand vibrato", "Crisp staccato bowing"],
+    "works_en": ["Sai Ma (Horse Racing)", "Ao Bao Xiang Hui", "Er Xing Qian Li", "Cung Đàn Đất Nước"]
+  },
+  "dan_tranh": {
+    "name": {"vi": "Đàn Tranh (Họ Cổ tranh / Guzheng)", "en": "Đàn Tranh / Guzheng (Plucked Zither)"},
+    "region_group": "east_asia",
+    "family": "plucked_string",
+    "play_mode": "polyphonic",
+    "pitch_band": [50, 86],
+    "pitch_range_label": "D3 – D6",
+    "image_credit": "Studio illustration / SonataLab",
+    "quick_guide": {
+      "how_it_sounds": {
+        "vi": "Tiếng gảy trong trẻo, lấp lánh như giọt nước rơi; thường nghe thấy chuỗi nốt rải nhanh (vuốt dây) rất đặc trưng.",
+        "en": "Bright, sparkling plucked timbre like shimmering water droplets, frequently featuring sweeping arpeggio glissandos."
+      },
+      "how_played": {
+        "vi": "Đàn dài nằm ngang nhiều dây (16–21 dây) gác trên nhạn đàn; tay phải đeo móng gảy, tay trái nhấn lên dây để tạo luyến và bán âm.",
+        "en": "Horizontal multi-string zither (16–21 strings) over movable bridges; the right hand plucks with finger picks while the left hand presses strings for subtle bends."
+      },
+      "easy_tip": {
+        "vi": "Thường đánh nhiều dây chồng nhau nên bật chế độ Đa âm để xem dải quãng âm dao động và hòa âm ngũ cung.",
+        "en": "Often rings multiple strings together—switch to Polyphonic mode to view its pitch-range band and pentatonic harmonies."
+      }
+    },
+    "origin_en": "East Asian bridged zither tradition (ChMusic training recordings feature Chinese Guzheng; deeply localized as 16-string Đàn Tranh in Vietnam).",
+    "community_en": "Beloved in court and chamber music across Vietnam (Huế chamber music, Đờn Ca Tài Tử) and China.",
+    "contexts_en": ["Traditional solo zither", "Huế royal court & chamber music", "Đờn Ca Tài Tử & Cải Lương", "Contemporary folk ensembles"],
+    "techniques_en": ["Finger-pick plucking", "Rapid tremolo", "Sweeping glissando across strings", "Left-hand pitch pressing"],
+    "works_en": ["Lưu Thủy Kim Tiền", "Dạ Cổ Hoài Lang", "Yu Zhou Chang Wan", "Han Jiang Yun"]
+  },
+  "dan_ty_ba": {
+    "name": {"vi": "Đàn Tỳ Bà (Họ Pipa)", "en": "Đàn Tỳ Bà / Pipa (Pear-Shaped Lute)"},
+    "region_group": "east_asia",
+    "family": "plucked_string",
+    "play_mode": "polyphonic",
+    "pitch_band": [57, 88],
+    "pitch_range_label": "A3 – E6",
+    "image_credit": "Wikimedia Commons / The Met",
+    "quick_guide": {
+      "how_it_sounds": {
+        "vi": "Âm sắc sắc nét, vang đanh và giàu năng lượng; dễ nhận ra qua các đoạn vê ngón dồn dập nhanh như tiếng mưa rơi hoặc vó ngựa.",
+        "en": "Crisp, percussive, energetic plucked sound, easily recognized by rapid continuous finger rolls (tremolo)."
+      },
+      "how_played": {
+        "vi": "Đàn 4 dây thân gỗ hình quả lê ôm đứng trước ngực; tay phải dùng 5 ngón đeo móng bật dây cực nhanh, tay trái bấm trên hàng phím dày.",
+        "en": "Four-string pear-shaped wooden lute held upright; five right-hand fingers rapidly roll and pluck across closely spaced frets."
+      },
+      "easy_tip": {
+        "vi": "Trên biểu đồ Trường độ & Onset, Đàn Tỳ Bà có mật độ vạch onset rất dày và thời gian attack (khởi phát) cực ngắn.",
+        "en": "On the Duration & Onset chart, Pipa/Tỳ Bà shows dense onset spikes and very fast attack times."
+      }
+    },
+    "origin_en": "Aristocratic pear-shaped lute of East Asia (ChMusic training recordings feature Chinese Pipa; historically prominent in Vietnamese court orchestras).",
+    "community_en": "Central to imperial court and classical chamber traditions across East Asia and Vietnam.",
+    "contexts_en": ["East Asian classical solo", "Vietnamese imperial court music", "Classical opera accompaniment", "Huế chamber ensembles"],
+    "techniques_en": ["Five-finger rapid roll (tremolo)", "Sharp attack plucking", "Alternating thumb-finger strokes", "Percussive string snaps"],
+    "works_en": ["Shi Mian Mai Fu (Ambush from Ten Sides)", "Xian Zi Yun", "Cổ Bản Cung Đình", "Tỳ Bà Hành"]
+  },
+  "sao_truc": {
+    "name": {"vi": "Sáo Trúc (Họ Địch tử / Dizi)", "en": "Sáo Trúc / Dizi (Bamboo Flute)"},
+    "region_group": "east_asia",
+    "family": "woodwind",
+    "play_mode": "monophonic",
+    "pitch_band": [62, 96],
+    "pitch_range_label": "D4 – C7",
+    "image_credit": "Wikimedia Commons",
+    "quick_guide": {
+      "how_it_sounds": {
+        "vi": "Tiếng thổi trong vắt, vang sáng và mộc mạc; khi thổi mạnh có thêm âm rung màng nhẹ rất bay bổng, khác với độ êm tròn của sáo kim loại phương Tây.",
+        "en": "Clear, bright, earthy wooden tone; when blown strongly, a subtle buzzing membrane resonance distinguishes it from the smoother Western metal flute."
+      },
+      "how_played": {
+        "vi": "Ống trúc rỗng thổi ngang qua lỗ thổi, dùng 6 ngón bịt mở các lỗ bấm để đổi cao độ và kết hợp đánh lưỡi, rung hơi.",
+        "en": "Transverse hollow bamboo tube blown across an embouchure hole, using finger holes, tonguing, and breath vibrato."
+      },
+      "easy_tip": {
+        "vi": "Là nhạc cụ đơn âm điển hình — biểu đồ nốt nhạc và khuông nhạc bóc tách từng nốt rất sạch và chính xác.",
+        "en": "A classic monophonic instrument—note segmentation and staff notation track its melody cleanly."
+      }
+    },
+    "origin_en": "Traditional East Asian & Vietnamese transverse bamboo flute (ChMusic training recordings feature Chinese Dizi).",
+    "community_en": "Widespread across Vietnamese rural folk culture (Kinh, Mường, Tày, Thái) and Chinese traditional solo repertoires.",
+    "contexts_en": ["Traditional solo bamboo flute", "Vietnamese folk melodies", "Chèo & Ca Trù", "Mountain folk traditions"],
+    "techniques_en": ["Membrane resonance blowing", "Single & double tonguing", "Breath vibrato", "Air-stream pitch slides"],
+    "works_en": ["Hong Mei Zan", "Shan Hu Song", "Tình Ca Tây Bắc", "Xuân Về Bản Mèo"]
+  },
+  "piano": {
+    "name": {"vi": "Đàn Piano (Dương Cầm)", "en": "Piano"},
+    "region_group": "western",
+    "family": "keyboard",
+    "play_mode": "polyphonic",
+    "pitch_band": [21, 108],
+    "pitch_range_label": "A0 – C8",
+    "image_credit": "Studio illustration / SonataLab",
+    "quick_guide": {
+      "how_it_sounds": {
+        "vi": "Mỗi phím bấm phát ra âm thanh rõ ràng, đầy đặn, đánh mạnh vang lớn rồi nhỏ dần tự nhiên; có thể chơi đồng thời cả bè trầm và giai điệu cao.",
+        "en": "Clear, full percussive-melodic tone with a crisp attack and smooth decay; effortlessly plays deep bass lines and bright melodies at once."
+      },
+      "how_played": {
+        "vi": "88 phím đàn điều khiển búa nỉ gõ vào dây thép bên trong thùng cộng hưởng; 3 bàn đạp dưới chân giúp kéo ngân hoặc làm dịu tiếng.",
+        "en": "88 keys trigger felt-covered hammers to strike steel strings; foot pedals sustain or soften the resonance."
+      },
+      "easy_tip": {
+        "vi": "Nhạc cụ đa âm có tầm âm rộng nhất (hơn 7 quãng tám). Chế độ Đa âm sẽ hiển thị chuỗi hợp âm và dải quãng âm dao động rất rõ.",
+        "en": "The widest-range polyphonic instrument (over 7 octaves). Polyphonic mode highlights its chord progression and wide active pitch band."
+      }
+    },
+    "origin_en": "Invented by Bartolomeo Cristofori in Florence, Italy around 1700, evolving into the modern concert grand and upright piano.",
+    "community_en": "Universal across classical, jazz, pop, and contemporary music traditions worldwide.",
+    "contexts_en": ["Classical solo & concerto", "Chamber music", "Jazz & Blues", "Pop & Film scores"],
+    "techniques_en": ["Hammer-action keystrokes", "Sustain pedal resonance", "Staccato articulation", "Legato arpeggios & chords"],
+    "works_en": ["Für Elise (Beethoven)", "Moonlight Sonata (Beethoven)", "Nocturne Op.9 No.2 (Chopin)", "Clair de Lune (Debussy)"]
+  },
+  "acoustic_guitar": {
+    "name": {"vi": "Guitar Thùng (Acoustic Guitar)", "en": "Acoustic Guitar"},
+    "region_group": "western",
+    "family": "plucked_string",
+    "play_mode": "polyphonic",
+    "pitch_band": [40, 79],
+    "pitch_range_label": "E2 – G5",
+    "image_credit": "Wikimedia Commons",
+    "quick_guide": {
+      "how_it_sounds": {
+        "vi": "Ấm áp, gần gũi với tiếng bật dây gỗ rất mộc; nghe rõ nhịp quạt chả hợp âm hoặc từng nốt rải đều.",
+        "en": "Warm, woody, intimate plucked resonance, recognizable by rhythmic chord strumming or rolling fingerpicked arpeggios."
+      },
+      "how_played": {
+        "vi": "6 dây căng ngang thùng gỗ rỗng; tay trái bấm thế hợp âm trên cần đàn có phím chia, tay phải gảy ngón hoặc quạt bằng phím gảy.",
+        "en": "Six strings stretched over a hollow wooden body; the left hand frets chords and notes while the right hand strums or fingerpicks."
+      },
+      "easy_tip": {
+        "vi": "Khi đệm quạt chả, tab Nốt nhạc/Hợp âm sẽ hiện chuỗi hợp âm (vd C → G → Am → F) đồng bộ với các vạch onset.",
+        "en": "During strumming, the Notes/Chords tab tracks the chord progression (e.g. C → G → Am → F) synced to strumming onsets."
+      }
+    },
+    "origin_en": "Evolved from Renaissance Spanish vihuela and lute traditions into classical nylon-string and steel-string acoustic guitars.",
+    "community_en": "Global staple across classical, flamenco, folk, pop, and acoustic singer-songwriter traditions.",
+    "contexts_en": ["Classical guitar", "Flamenco", "Folk & Country", "Pop & Acoustic ballad"],
+    "techniques_en": ["Fingerpicking & arpeggio", "Chord strumming", "Palm muting", "Natural & artificial harmonics"],
+    "works_en": ["Asturias (Leyenda)", "Recuerdos de la Alhambra", "Romance de Amor", "Tears in Heaven"]
+  },
+  "violin": {
+    "name": {"vi": "Đàn Violin (Vĩ Cầm)", "en": "Violin"},
+    "region_group": "western",
+    "family": "bowed_string",
+    "play_mode": "monophonic",
+    "pitch_band": [55, 100],
+    "pitch_range_label": "G3 – E7",
+    "image_credit": "Wikimedia Commons",
+    "quick_guide": {
+      "how_it_sounds": {
+        "vi": "Âm cao sáng, bay bổng và sắc nét; có thể kéo dài mượt mà từng câu hát hoặc đánh dồn dập đầy kịch tính.",
+        "en": "Bright, soaring, agile high-register string tone capable of lyrical sustained melodies or virtuosic rapid passages."
+      },
+      "how_played": {
+        "vi": "4 dây tựa trên vai và cằm; tay phải kéo vĩ lông đuôi ngựa quét nhựa thông, tay trái bấm và rung ngón trên cần đàn không phím.",
+        "en": "Four strings held under the chin; a rosined horsehair bow excites the strings while the left hand frets and adds vibrato."
+      },
+      "easy_tip": {
+        "vi": "Tiếng rung ngón (vibrato) chuẩn mực của Violin thường hiện rõ cờ rung ≈ (tần số 5–7 Hz) trên đường cao độ.",
+        "en": "Classic Violin vibrato (5–7 Hz pitch oscillation) often triggers the vibrato ≈ badge on the pitch contour."
+      }
+    },
+    "origin_en": "Modern violin matured in 16th-century Northern Italy through master luthiers such as Stradivari and Guarneri.",
+    "community_en": "Lead melodic voice of Western symphony orchestras, chamber quartets, Celtic/American fiddle folk, and film scores.",
+    "contexts_en": ["Symphony orchestra", "String quartet", "Classical solo & concerto", "Folk fiddle & film music"],
+    "techniques_en": ["Legato bowing", "Pizzicato plucking", "Expressive left-hand vibrato", "Spiccato bouncing bow"],
+    "works_en": ["The Four Seasons (Vivaldi)", "Violin Concerto in D Major (Tchaikovsky)", "Czardas (Monti)", "Canon in D"]
+  },
+  "cello": {
+    "name": {"vi": "Đàn Cello (Trung Cầm)", "en": "Cello"},
+    "region_group": "western",
+    "family": "bowed_string",
+    "play_mode": "monophonic",
+    "pitch_band": [36, 76],
+    "pitch_range_label": "C2 – E5",
+    "image_credit": "Wikimedia Commons",
+    "quick_guide": {
+      "how_it_sounds": {
+        "vi": "Trầm ấm, dày dặn và sâu lắng nhất trong bộ dây kéo — âm vực gần nhất với giọng nam trầm (baritone/tenor) của con người.",
+        "en": "Deep, rich, resonant low-to-mid string tone—the closest orchestral instrument to the warm range of the human baritone voice."
+      },
+      "how_played": {
+        "vi": "Kích thước lớn dựng đứng kẹp giữa hai đầu gối khi ngồi chơi, dùng vĩ kéo trên 4 dây lớn hoặc búng dây làm bè trầm.",
+        "en": "Large four-string bowed instrument held upright between the knees while seated, played with a heavy bow or pizzicato."
+      },
+      "easy_tip": {
+        "vi": "Do âm vực trầm, khuông nhạc sẽ tự chuyển sang khóa Fa (Bass clef) khi phân tích các đoạn Cello trầm!",
+        "en": "Because of its low register, the staff notation automatically switches to Bass clef when analyzing deep Cello lines."
+      }
+    },
+    "origin_en": "Developed alongside the violin family in Italy as the resonant bass and tenor voice of the orchestral string section.",
+    "community_en": "Featured across classical solo suites, string quartets, orchestral symphonies, and dramatic film soundtracks.",
+    "contexts_en": ["Classical solo & concerto", "String quartet", "Symphony orchestra", "Film scores & crossover"],
+    "techniques_en": ["Full-bodied bowing", "Deep slow vibrato", "Smooth glissando", "Pizzicato bass accompaniment"],
+    "works_en": ["Cello Suite No.1, BWV 1007 (Bach)", "The Swan (Saint-Saëns)", "Cello Concerto in E Minor (Elgar)"]
+  },
+  "flute": {
+    "name": {"vi": "Sáo Tây (Western Concert Flute)", "en": "Western Concert Flute"},
+    "region_group": "western",
+    "family": "woodwind",
+    "play_mode": "monophonic",
+    "pitch_band": [60, 96],
+    "pitch_range_label": "C4 – C7",
+    "image_credit": "Wikimedia Commons",
+    "quick_guide": {
+      "how_it_sounds": {
+        "vi": "Trong trẻo, mượt mà, mềm và nhẹ như gió; ít tiếng rè hơn Sáo Trúc và lên các nốt rất cao vẫn gọn gàng, thanh thoát.",
+        "en": "Pure, airy, silvery tone—smoother than bamboo flute, remaining clean and effortless even in its highest register."
+      },
+      "how_played": {
+        "vi": "Ống kim loại thổi ngang không dùng dăm kèn, điều khiển cao độ bằng hệ thống phím bấm cơ học (hệ Boehm) chính xác.",
+        "en": "Reedless transverse metal tube played by blowing across an embouchure hole while operating precision Boehm mechanical keys."
+      },
+      "easy_tip": {
+        "vi": "Trên biểu đồ Phổ (Mel-Spectrogram), Sáo Tây có năng lượng tập trung rất gọn vào tần số cơ bản và ít bồi âm gắt.",
+        "en": "On the Mel-Spectrogram, Concert Flute concentrates energy cleanly around the fundamental with gentle harmonics."
+      }
+    },
+    "origin_en": "Evolved from European wooden flutes and perfected in 19th-century Germany by Theobald Boehm with a metal keyed mechanism.",
+    "community_en": "Core woodwind voice of symphony orchestras, chamber ensembles, jazz flute, and pastoral film scores.",
+    "contexts_en": ["Symphony orchestra", "Chamber music", "Jazz flute", "Pastoral film soundtracks"],
+    "techniques_en": ["Embouchure air-jet control", "Double & triple tonguing", "Diaphragm vibrato", "Octave overblowing"],
+    "works_en": ["Flute Concerto in G Major, K. 313 (Mozart)", "Badinerie (Bach)", "Prélude à l'après-midi d'un faune (Debussy)"]
+  },
+  "saxophone": {
+    "name": {"vi": "Kèn Saxophone", "en": "Saxophone"},
+    "region_group": "western",
+    "family": "woodwind",
+    "play_mode": "monophonic",
+    "pitch_band": [49, 85],
+    "pitch_range_label": "C#3 – C#6",
+    "image_credit": "Wikimedia Commons",
+    "quick_guide": {
+      "how_it_sounds": {
+        "vi": "Ấm áp, nồng nàn, hơi khàn quyến rũ và cực kỳ giàu sắc thái — từ thầm thì mềm mại đến bùng nổ đầy nội lực trong nhạc Jazz.",
+        "en": "Warm, velvety, slightly husky and deeply expressive—shifting effortlessly from breathy whispers to bold jazz projection."
+      },
+      "how_played": {
+        "vi": "Dù thân bằng đồng nhưng thuộc bộ hơi gỗ vì dùng miếng dăm tre/gỗ đơn rung trong miệng khi thổi kết hợp hệ thống phím bấm.",
+        "en": "Though made of brass, it belongs to the woodwind family because sound is produced by a vibrating single cane reed plus keyed tone holes."
+      },
+      "easy_tip": {
+        "vi": "Biểu đồ Cường độ (RMS) của Saxophone thường thay đổi rất linh hoạt theo hơi thở (từ p lên f trong cùng một câu nhạc).",
+        "en": "Saxophone's Loudness (RMS) curve often swells expressively with breath phrasing from soft p to bold f."
+      }
+    },
+    "origin_en": "Invented by Belgian instrument maker Adolphe Sax in Paris in 1846, bridging woodwind agility and brass power.",
+    "community_en": "Iconic voice of Jazz, Big Band, Blues, Soul, R&B, and contemporary solo ballads worldwide.",
+    "contexts_en": ["Jazz & Blues", "Big Band & Swing", "Pop, R&B & Soul", "Wind & Concert bands"],
+    "techniques_en": ["Lip pitch bending", "Sub-tone breathy vibrato", "Growling & slap tonguing", "Smooth jazz glissando"],
+    "works_en": ["Take Five (Paul Desmond)", "Body and Soul (Coleman Hawkins)", "Careless Whisper", "Hạ Trắng (Trần Mạnh Tuấn)"]
+  },
+  "trumpet": {
+    "name": {"vi": "Kèn Trumpet", "en": "Trumpet"},
+    "region_group": "western",
+    "family": "brass",
+    "play_mode": "monophonic",
+    "pitch_band": [54, 86],
+    "pitch_range_label": "F#3 – D6",
+    "image_credit": "Wikimedia Commons",
+    "quick_guide": {
+      "how_it_sounds": {
+        "vi": "Rực rỡ, sắc bén, uy lực và vang xa nhất trong bộ kèn đồng; dễ tạo cao trào hào hùng hoặc sắc thái sôi động trong nhạc Jazz.",
+        "en": "Brilliant, bold, brassy, and penetrating—leading triumphant orchestral fanfares or crisp, fiery jazz solos."
+      },
+      "how_played": {
+        "vi": "Người chơi rung môi trực tiếp vào búp kèn đồng và bấm tổ hợp 3 van để đổi độ dài ống khí tạo ra cao độ khác nhau.",
+        "en": "Sound begins by buzzing the lips into a cup mouthpiece while pressing combinations of three piston valves to alter tube length."
+      },
+      "easy_tip": {
+        "vi": "Trên Phổ âm sắc, Trumpet có dải bồi âm cao rất đậm (Spectral Centroid cao) và độ khởi phát nốt dứt khoát.",
+        "en": "On Spectral plots, Trumpet exhibits rich high harmonics (high Spectral Centroid) and crisp, punchy note attacks."
+      }
+    },
+    "origin_en": "Descended from ancient ceremonial brass horns and refined into the modern 3-valve Western concert and jazz trumpet in the 19th century.",
+    "community_en": "Essential across classical symphonies, jazz (Dixieland, Bebop), brass bands, marching music, and Latin/Funk.",
+    "contexts_en": ["Symphony orchestra", "Jazz & Bebop", "Brass ensembles & fanfares", "Funk, Salsa & Latin"],
+    "techniques_en": ["Lip buzzing embouchure", "Mutes (straight, cup, wah-wah)", "Double/flutter tonguing", "Bright high-register lead"],
+    "works_en": ["Trumpet Concerto in E-flat Major (Haydn)", "So What (Miles Davis)", "What a Wonderful World (Louis Armstrong)"]
+  }
+}

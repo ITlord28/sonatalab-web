@@ -1,0 +1,102 @@
+{
+  "dan_bau": {
+    "filename": "dan_bau.jpg",
+    "source_file": "Musicians_from_Hanoi.jpg",
+    "source_url": "https://en.wikipedia.org/wiki/%C4%90%C3%A0n_b%E1%BA%A7u",
+    "size_bytes": 210835,
+    "dims": [
+      900,
+      598
+    ]
+  },
+  "dan_nhi": {
+    "filename": "dan_nhi.jpg",
+    "source_file": "Erhu_in_the_Mets.jpg",
+    "source_url": "https://en.wikipedia.org/wiki/Erhu",
+    "size_bytes": 104829,
+    "dims": [
+      900,
+      1302
+    ]
+  },
+  "dan_tranh": {
+    "filename": "dan_tranh.jpg",
+    "source_file": "Studio render (projectMusic)",
+    "source_url": ""
+  },
+  "dan_ty_ba": {
+    "filename": "dan_ty_ba.jpg",
+    "source_file": "Pipa_MET_DP216710.jpg",
+    "source_url": "https://en.wikipedia.org/wiki/Pipa",
+    "size_bytes": 135263,
+    "dims": [
+      900,
+      1434
+    ]
+  },
+  "sao_truc": {
+    "filename": "sao_truc.jpg",
+    "source_file": "Diffenent_sizes_of_Dizi.jpg",
+    "source_url": "https://en.wikipedia.org/wiki/Dizi_%28instrument%29",
+    "size_bytes": 188140,
+    "dims": [
+      900,
+      675
+    ]
+  },
+  "piano": {
+    "filename": "piano.jpg",
+    "source_file": "Studio render (projectMusic)",
+    "source_url": ""
+  },
+  "violin": {
+    "filename": "violin.jpg",
+    "source_file": "Violin_VL100.png",
+    "source_url": "https://en.wikipedia.org/wiki/Violin",
+    "size_bytes": 355792,
+    "dims": [
+      700,
+      951
+    ]
+  },
+  "cello": {
+    "filename": "cello.jpg",
+    "source_file": "Cello_front_side.png",
+    "source_url": "https://en.wikipedia.org/wiki/Cello",
+    "size_bytes": 209398,
+    "dims": [
+      465,
+      705
+    ]
+  },
+  "flute": {
+    "filename": "flute.jpg",
+    "source_file": "Flûte_traversière.png",
+    "source_url": "https://en.wikipedia.org/wiki/Western_concert_flute",
+    "size_bytes": 128792,
+    "dims": [
+      900,
+      350
+    ]
+  },
+  "saxophone": {
+    "filename": "saxophone.jpg",
+    "source_file": "Yamaha_Saxophone_YAS-62.png",
+    "source_url": "https://en.wikipedia.org/wiki/Alto_saxophone"
+  },
+  "trumpet": {
+    "filename": "trumpet.jpg",
+    "source_file": "Yamaha_Trumpet_YTR-8335LA_crop.jpg",
+    "source_url": "https://en.wikipedia.org/wiki/Trumpet",
+    "size_bytes": 47264,
+    "dims": [
+      900,
+      491
+    ]
+  },
+  "acoustic_guitar": {
+    "filename": "acoustic_guitar.jpg",
+    "source_file": "Classical_Guitar_two_views2.png",
+    "source_url": "https://en.wikipedia.org/wiki/Classical_guitar"
+  }
+}
