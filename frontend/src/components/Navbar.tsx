@@ -1,13 +1,12 @@
 import React from 'react';
-import { NavLink } from 'react-router-dom';
-import { HelpCircle, Music2 } from 'lucide-react';
+import { Library, Music2 } from 'lucide-react';
 import { useI18n } from '../i18n/I18nContext';
 
 interface NavbarProps {
-  onOpenGlossary: () => void;
+  onOpenCatalog: () => void;
 }
 
-export const Navbar: React.FC<NavbarProps> = ({ onOpenGlossary }) => {
+export const Navbar: React.FC<NavbarProps> = ({ onOpenCatalog }) => {
   const { lang, setLang, t } = useI18n();
 
   return (
@@ -24,27 +23,18 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenGlossary }) => {
       <div
         className="container"
         style={{
-          height: 68,
+          height: 62,
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
-          gap: 16,
+          gap: 12,
         }}
       >
-        <NavLink
-          to="/"
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: 10,
-            color: 'var(--ink)',
-            textDecoration: 'none',
-          }}
-        >
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
           <span
             style={{
-              width: 36,
-              height: 36,
+              width: 34,
+              height: 34,
               borderRadius: 10,
               background: 'var(--gold-100)',
               border: '1px solid var(--gold-300)',
@@ -54,52 +44,20 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenGlossary }) => {
               color: 'var(--gold-700)',
             }}
           >
-            <Music2 size={20} />
+            <Music2 size={19} />
           </span>
-          <span style={{ display: 'flex', flexDirection: 'column', lineHeight: 1.15 }}>
+          <div style={{ display: 'flex', flexDirection: 'column', lineHeight: 1.15 }}>
             <span style={{ fontFamily: 'var(--font-display)', fontWeight: 700, fontSize: 18 }}>
               {t.brand}
             </span>
             <span style={{ fontSize: 11.5, color: 'var(--ink-muted)' }}>{t.brandSub}</span>
-          </span>
-        </NavLink>
-
-        <nav style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
-          {[
-            { to: '/', label: t.nav.home, end: true },
-            { to: '/analyze', label: t.nav.analyze, end: false },
-            { to: '/instruments', label: t.nav.instruments, end: false },
-            { to: '/about', label: t.nav.about, end: false },
-          ].map((item) => (
-            <NavLink
-              key={item.to}
-              to={item.to}
-              end={item.end}
-              style={({ isActive }) => ({
-                padding: '7px 13px',
-                borderRadius: 9,
-                fontSize: 14,
-                fontWeight: isActive ? 600 : 500,
-                color: isActive ? 'var(--gold-700)' : 'var(--ink-secondary)',
-                background: isActive ? 'var(--gold-100)' : 'transparent',
-                textDecoration: 'none',
-              })}
-            >
-              {item.label}
-            </NavLink>
-          ))}
-        </nav>
+          </div>
+        </div>
 
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-          <button
-            type="button"
-            className="btn btn-sm"
-            onClick={onOpenGlossary}
-            title={t.nav.glossary}
-            style={{ padding: '6px 10px' }}
-          >
-            <HelpCircle size={15} color="var(--gold-700)" />
-            <span className="hide-mobile">{t.nav.glossary}</span>
+          <button type="button" className="btn btn-sm" onClick={onOpenCatalog}>
+            <Library size={15} color="var(--gold-700)" />
+            <span>{t.nav.catalog}</span>
           </button>
 
           <div

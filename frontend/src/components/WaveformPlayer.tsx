@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import WaveSurfer from 'wavesurfer.js';
 import RegionsPlugin from 'wavesurfer.js/dist/plugins/regions.esm.js';
-import { Pause, Play } from 'lucide-react';
+import { Pause, Play, Scissors } from 'lucide-react';
 import { useI18n } from '../i18n/I18nContext';
 
 interface Props {
@@ -11,8 +11,13 @@ interface Props {
   endS: number;
   onReadyDuration: (dur: number) => void;
   onRangeChange: (start: number, end: number) => void;
-  onTimeUpdate: (relativeSec: number) => void;
-  seekTrigger?: { sec: number; seq: number } | null;
+}
+
+function fmtTime(sec: number): string {
+  const s = Math.max(0, sec);
+  const mins = Math.floor(s / 60);
+  const rem = s - mins * 60;
+  return `${String(mins).padStart(2, '0')}:${rem < 10 ? '0' : ''}${rem.toFixed(1)}`;
 }
 
 export const WaveformPlayer: React.FC<Props> = ({
@@ -22,13 +27,12 @@ export const WaveformPlayer: React.FC<Props> = ({
   endS,
   onReadyDuration,
   onRangeChange,
-  onTimeUpdate,
-  seekTrigger,
 }) => {
   const { t } = useI18n();
   const containerRef = useRef<HTMLDivElement | null>(null);
   const wsRef = useRef<WaveSurfer | null>(null);
   const regionRef = useRef<ReturnType<RegionsPlugin['addRegion']> | null>(null);
+
   const [playing, setPlaying] = useState(false);
   const [duration, setDuration] = useState(0);
   const [currentAbs, setCurrentAbs] = useState(0);
@@ -39,8 +43,6 @@ export const WaveformPlayer: React.FC<Props> = ({
   onReadyRef.current = onReadyDuration;
   const onRangeRef = useRef(onRangeChange);
   onRangeRef.current = onRangeChange;
-  const onTimeRef = useRef(onTimeUpdate);
-  onTimeRef.current = onTimeUpdate;
 
   useEffect(() => {
     const container = containerRef.current;
@@ -49,14 +51,14 @@ export const WaveformPlayer: React.FC<Props> = ({
     const regions = RegionsPlugin.create();
     const ws = WaveSurfer.create({
       container,
-      height: 82,
-      waveColor: '#dfc67f',
+      height: 78,
+      waveColor: '#e3cb85',
       progressColor: '#b58208',
       cursorColor: '#2d6f73',
       cursorWidth: 2,
-      barWidth: 2,
-      barGap: 1.5,
-      barRadius: 2,
+      barWidth: 2.5,
+      barGap: 2,
+      barRadius: 3,
       normalize: true,
       plugins: [regions],
     });
@@ -66,7 +68,7 @@ export const WaveformPlayer: React.FC<Props> = ({
 
     ws.on('ready', (dur) => {
       setDuration(dur);
-      const initEnd = Math.min(dur, maxSeconds);
+      const initEnd = Math.round(Math.min(dur, maxSeconds) * 10) / 10;
       onReadyRef.current(dur);
       onRangeRef.current(0, initEnd);
       regions.clearRegions();
@@ -74,7 +76,7 @@ export const WaveformPlayer: React.FC<Props> = ({
         const reg = regions.addRegion({
           start: 0,
           end: initEnd,
-          color: 'rgba(201, 151, 26, 0.22)',
+          color: 'rgba(201, 151, 26, 0.26)',
           drag: true,
           resize: true,
         });
@@ -86,11 +88,11 @@ export const WaveformPlayer: React.FC<Props> = ({
             e = Math.min(dur, s + maxSeconds);
             reg.setOptions({ start: s, end: e });
           }
-          if (e - s < 0.3) {
-            e = Math.min(dur, s + 0.5);
+          if (e - s < 0.5) {
+            e = Math.min(dur, s + 1.0);
             reg.setOptions({ start: s, end: e });
           }
-          onRangeRef.current(Math.round(s * 100) / 100, Math.round(e * 100) / 100);
+          onRangeRef.current(Math.round(s * 10) / 10, Math.round(e * 10) / 10);
         });
       }
     });
@@ -101,13 +103,10 @@ export const WaveformPlayer: React.FC<Props> = ({
     ws.on('timeupdate', (cur) => {
       setCurrentAbs(cur);
       const { startS: s, endS: e } = rangeRef.current;
-      if (ws.isPlaying() && e > s && cur > e + 0.03) {
+      if (ws.isPlaying() && e > s && cur > e + 0.04) {
         ws.pause();
         ws.setTime(s);
-        onTimeRef.current(0);
-        return;
       }
-      onTimeRef.current(Math.max(0, cur - s));
     });
 
     return () => {
@@ -118,12 +117,23 @@ export const WaveformPlayer: React.FC<Props> = ({
     };
   }, [audioUrl, maxSeconds]);
 
-  // External seek from clicking charts (relative to selected segment start)
-  useEffect(() => {
-    if (!seekTrigger || !wsRef.current || duration <= 0) return;
-    const abs = Math.max(0, Math.min(duration, rangeRef.current.startS + seekTrigger.sec));
-    wsRef.current.setTime(abs);
-  }, [seekTrigger, duration]);
+  const needsTrim = duration > maxSeconds + 0.05;
+  const clipLen = Math.max(0.5, Math.min(maxSeconds, endS - startS));
+  const maxStart = Math.max(0, Math.round((duration - clipLen) * 10) / 10);
+
+  const applyRange = (nextStart: number, nextLen: number) => {
+    const clampedLen = Math.max(1, Math.min(maxSeconds, duration, nextLen));
+    const clampedStart = Math.max(0, Math.min(duration - clampedLen, nextStart));
+    const s = Math.round(clampedStart * 10) / 10;
+    const e = Math.round(Math.min(duration, s + clampedLen) * 10) / 10;
+    onRangeChange(s, e);
+    if (regionRef.current) {
+      regionRef.current.setOptions({ start: s, end: e });
+    }
+    if (wsRef.current && !wsRef.current.isPlaying()) {
+      wsRef.current.setTime(s);
+    }
+  };
 
   const togglePlay = () => {
     const ws = wsRef.current;
@@ -142,9 +152,7 @@ export const WaveformPlayer: React.FC<Props> = ({
   if (!audioUrl) return null;
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-      {duration > maxSeconds + 0.05 && <div className="banner-warn">{t.analyze.trimNotice}</div>}
-
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
       <div
         style={{
           background: 'var(--bg)',
@@ -156,32 +164,90 @@ export const WaveformPlayer: React.FC<Props> = ({
         <div ref={containerRef} />
       </div>
 
-      <div
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          flexWrap: 'wrap',
-          gap: 10,
-        }}
-      >
-        <button type="button" className="btn btn-sm" onClick={togglePlay}>
-          {playing ? <Pause size={14} /> : <Play size={14} fill="currentColor" />}
-          <span>{playing ? t.analyze.pauseAudio : t.analyze.playAudio}</span>
-        </button>
+      {/* Only show the 10-second trim bar when imported audio exceeds 10s */}
+      {needsTrim && (
+        <div
+          className="card-warm"
+          style={{
+            padding: '14px 16px',
+            display: 'flex',
+            flexDirection: 'column',
+            gap: 10,
+            borderColor: 'var(--gold-300)',
+          }}
+        >
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+            <Scissors size={16} color="var(--gold-700)" />
+            <strong style={{ fontSize: 14, color: 'var(--gold-700)' }}>{t.studio.trimTitle}</strong>
+          </div>
+          <div className="secondary" style={{ fontSize: 13 }}>
+            {t.studio.trimDesc}
+          </div>
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: 12, fontSize: 13.5, color: 'var(--ink-secondary)' }}>
-          <span>
-            {t.analyze.segmentRange}:{' '}
-            <strong>
-              {startS.toFixed(1)}s – {endS.toFixed(1)}s ({Math.max(0, endS - startS).toFixed(1)}s)
-            </strong>
-          </span>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12.5, color: 'var(--ink-secondary)' }}>
+              <span>
+                {t.studio.trimStart}: <strong>{fmtTime(startS)}</strong>
+              </span>
+              <span>
+                {t.studio.trimSelected}:{' '}
+                <strong style={{ color: 'var(--gold-700)' }}>
+                  {fmtTime(startS)} – {fmtTime(endS)} ({clipLen.toFixed(1)}s)
+                </strong>
+              </span>
+            </div>
+            <input
+              type="range"
+              min={0}
+              max={maxStart}
+              step={0.1}
+              value={Math.min(startS, maxStart)}
+              onChange={(e) => applyRange(Number(e.target.value), clipLen)}
+              style={{ width: '100%', accentColor: 'var(--gold-600)', cursor: 'pointer' }}
+            />
+          </div>
+
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+              <span className="muted" style={{ fontSize: 12.5 }}>
+                {t.studio.trimLength}:
+              </span>
+              {[3, 5, 10].map((sec) => {
+                const active = Math.abs(clipLen - sec) < 0.35;
+                return (
+                  <button
+                    key={sec}
+                    type="button"
+                    className={active ? 'btn btn-primary btn-sm' : 'btn btn-sm'}
+                    onClick={() => applyRange(startS, sec)}
+                    style={{ padding: '4px 10px', fontSize: 12.5 }}
+                  >
+                    {sec}s
+                  </button>
+                );
+              })}
+            </div>
+
+            <button type="button" className="btn btn-soft btn-sm" onClick={togglePlay}>
+              {playing ? <Pause size={14} /> : <Play size={14} fill="currentColor" />}
+              <span>{playing ? t.studio.pauseAudio : t.studio.playClip}</span>
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* Compact playback bar for short clips (<= 10s) */}
+      {!needsTrim && (
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
+          <button type="button" className="btn btn-sm" onClick={togglePlay}>
+            {playing ? <Pause size={14} /> : <Play size={14} fill="currentColor" />}
+            <span>{playing ? t.studio.pauseAudio : t.studio.playAudio}</span>
+          </button>
           <span className="muted" style={{ fontFamily: 'var(--font-mono)', fontSize: 12.5 }}>
-            {currentAbs.toFixed(1)}s / {duration.toFixed(1)}s
+            {fmtTime(currentAbs)} / {fmtTime(duration)}
           </span>
         </div>
-      </div>
+      )}
     </div>
   );
 };

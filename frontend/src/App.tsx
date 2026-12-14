@@ -1,27 +1,49 @@
-import React, { useState } from 'react';
-import { Route, Routes } from 'react-router-dom';
+import React, { useEffect, useState } from 'react';
 import { Navbar } from './components/Navbar';
-import { GlossaryDrawer } from './components/GlossaryDrawer';
-import { Home } from './pages/Home';
-import { Analyze } from './pages/Analyze';
-import { Instruments } from './pages/Instruments';
-import { InstrumentDetail } from './pages/InstrumentDetail';
-import { About } from './pages/About';
+import { OnePageStudio } from './pages/OnePageStudio';
+import { InstrumentModal } from './components/InstrumentModal';
+import { CatalogModal } from './components/CatalogModal';
+import { fetchInstruments } from './lib/api';
+import type { InstrumentProfile } from './lib/types';
 
 export default function App() {
-  const [glossaryOpen, setGlossaryOpen] = useState(false);
+  const [instruments, setInstruments] = useState<InstrumentProfile[]>([]);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [catalogOpen, setCatalogOpen] = useState(false);
+  const [externalSample, setExternalSample] = useState<{
+    clsId: string;
+    filename: string;
+    url: string;
+    seq: number;
+  } | null>(null);
+
+  useEffect(() => {
+    fetchInstruments().then(setInstruments).catch(() => {});
+  }, []);
+
+  const selectedInstrument = instruments.find((i) => i.id === selectedId) ?? null;
 
   return (
     <>
-      <Navbar onOpenGlossary={() => setGlossaryOpen(true)} />
-      <Routes>
-        <Route path="/" element={<Home />} />
-        <Route path="/analyze" element={<Analyze onOpenGlossary={() => setGlossaryOpen(true)} />} />
-        <Route path="/instruments" element={<Instruments />} />
-        <Route path="/instruments/:id" element={<InstrumentDetail />} />
-        <Route path="/about" element={<About />} />
-      </Routes>
-      <GlossaryDrawer open={glossaryOpen} onClose={() => setGlossaryOpen(false)} />
+      <Navbar onOpenCatalog={() => setCatalogOpen(true)} />
+      <OnePageStudio
+        instruments={instruments}
+        onSelectInstrument={(id) => setSelectedId(id)}
+        externalSample={externalSample}
+      />
+      <InstrumentModal
+        instrument={selectedInstrument}
+        onClose={() => setSelectedId(null)}
+        onUseSample={(clsId, filename, url) =>
+          setExternalSample((prev) => ({ clsId, filename, url, seq: (prev?.seq ?? 0) + 1 }))
+        }
+      />
+      <CatalogModal
+        open={catalogOpen}
+        instruments={instruments}
+        onClose={() => setCatalogOpen(false)}
+        onSelectInstrument={(id) => setSelectedId(id)}
+      />
     </>
   );
 }

@@ -10,9 +10,10 @@ from fastapi.responses import Response
 
 from ..analysis.pipeline import run_full_analysis
 from ..audio_io import AudioLoadError, load_audio_segment
-from ..config import CLASSES, MAX_SECONDS, SAMPLES_DIR
+from ..config import CLASSES, MAX_SECONDS, SAMPLES_DIR, SR
 from ..export.midi import build_midi_bytes
-from ..schemas import AnalysisResult
+from ..recognition import get_recognizer
+from ..schemas import AnalysisResult, RecognizeResponse
 
 router = APIRouter(prefix="/api", tags=["analyze"])
 
@@ -99,6 +100,68 @@ def analyze_sample(
     midi_bytes = build_midi_bytes(result)
     _cache_midi(result.analysis_id, midi_bytes, _safe_download_name(f"{cls_id}_{filename}"))
     return result
+
+
+@router.post("/recognize", response_model=RecognizeResponse)
+async def recognize_audio(
+    file: UploadFile = File(...),
+    start_s: float = Form(0.0),
+    duration_s: float | None = Form(None),
+):
+    raw = await file.read()
+    try:
+        y, meta = load_audio_segment(
+            data=raw,
+            filename=file.filename,
+            start_s=start_s,
+            duration_s=duration_s,
+            max_seconds=MAX_SECONDS,
+        )
+    except AudioLoadError as exc:
+        raise HTTPException(
+            status_code=400,
+            detail={"message_vi": exc.message_vi, "message_en": exc.message_en},
+        ) from exc
+
+    recognition = get_recognizer().recognize(y, SR)
+    return RecognizeResponse(audio=meta, recognition=recognition)
+
+
+@router.post("/recognize-sample", response_model=RecognizeResponse)
+def recognize_sample(
+    cls_id: str = Form(...),
+    filename: str = Form(...),
+    start_s: float = Form(0.0),
+    duration_s: float | None = Form(None),
+):
+    if cls_id not in CLASSES or "/" in filename or "\\" in filename or ".." in filename:
+        raise HTTPException(
+            status_code=400,
+            detail={"message_vi": "Mẫu âm thanh không hợp lệ.", "message_en": "Invalid sample."},
+        )
+    target = (SAMPLES_DIR / cls_id / filename).resolve()
+    if not target.is_file():
+        raise HTTPException(
+            status_code=404,
+            detail={"message_vi": "Không tìm thấy tệp mẫu.", "message_en": "Sample file not found."},
+        )
+
+    try:
+        y, meta = load_audio_segment(
+            data=target.read_bytes(),
+            filename=filename,
+            start_s=start_s,
+            duration_s=duration_s,
+            max_seconds=MAX_SECONDS,
+        )
+    except AudioLoadError as exc:
+        raise HTTPException(
+            status_code=400,
+            detail={"message_vi": exc.message_vi, "message_en": exc.message_en},
+        ) from exc
+
+    recognition = get_recognizer().recognize(y, SR)
+    return RecognizeResponse(audio=meta, recognition=recognition)
 
 
 @router.get("/analyses/{analysis_id}/midi")

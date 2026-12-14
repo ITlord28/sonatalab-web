@@ -175,6 +175,11 @@ class AnalysisResult(BaseModel):
     midi_url: str
 
 
+class RecognizeResponse(BaseModel):
+    audio: AudioMeta
+    recognition: RecognitionResult
+
+
 class LocalizedText(BaseModel):
     vi: str
     en: str

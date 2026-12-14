@@ -78,3 +78,18 @@ def test_analyze_corrupted_file_returns_400_bilingual():
     assert r.status_code == 400
     detail = r.json()["detail"]
     assert "message_vi" in detail and "message_en" in detail
+
+
+def test_fast_recognize_trims_18s_to_10s():
+    wav = _wav_bytes(dur_s=18.0, freq_hz=440.0)
+    r = client.post(
+        "/api/recognize",
+        files={"file": ("long_song.wav", wav, "audio/wav")},
+        data={"start_s": "5.0", "duration_s": "10.0"},
+    )
+    assert r.status_code == 200
+    body = r.json()
+    assert body["audio"]["was_trimmed"] is True
+    assert abs(body["audio"]["analyzed_start_s"] - 5.0) < 0.05
+    assert abs(body["audio"]["analyzed_duration_s"] - 10.0) < 0.05
+    assert body["recognition"]["status"] == "not_configured"
