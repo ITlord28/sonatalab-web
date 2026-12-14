@@ -9,9 +9,11 @@ export const vi = {
     subtitle: 'Tải lên tệp âm thanh hoặc thu trực tiếp từ micro (tối đa 10 giây) để biết đoạn nhạc gồm những nhạc cụ nào.',
     tabUpload: 'Nhập tệp âm thanh',
     tabMic: 'Thu âm / Nghe Live Mic',
-    dropHint: 'Kéo thả tệp âm thanh vào đây hoặc bấm để chọn',
-    dropSub: 'Hỗ trợ WAV, MP3, FLAC, OGG (tối đa 20 MB)',
+    dropHint: 'Kéo thả bất kỳ tệp âm thanh hoặc video nào vào đây, hoặc bấm để chọn',
+    dropSub: 'Hỗ trợ MP3, WAV, M4A, FLAC, OGG, MP4, MOV, WebM (tối đa 250 MB) · tự động chỉ tách phần âm thanh ≤ 10 giây',
     selectedFile: 'Đang chọn',
+    optimizedBadge: 'Tối ưu gửi lên',
+    serverExtractNotice: 'Trình duyệt không xem trước được định dạng video/âm thanh này — hệ thống sẽ tự tách lấy 10 giây âm thanh đầu tiên ở máy chủ khi bạn bấm nhận diện.',
     trySamplePrompt: 'Chưa có tệp? Thử nhanh mẫu có sẵn:',
     loadSampleBtn: 'Nạp mẫu',
     // 10s Trimmer

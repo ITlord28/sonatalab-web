@@ -1,4 +1,4 @@
-"""Standalone configuration for SonataLab Web Demo (works inside projectMusic or cloned solo)."""
+"""Standalone configuration for SonataLab Web Demo."""
 
 from __future__ import annotations
 
@@ -10,13 +10,15 @@ BACKEND_DIR = APP_DIR.parent
 WEB_ROOT = BACKEND_DIR.parent
 PARENT_REPO = WEB_ROOT.parent
 
-# Bundled standalone knowledge data (falls back seamlessly without parent repo)
 BUNDLED_KNOWLEDGE_DIR = APP_DIR / "knowledge" / "data"
 L2_KNOWLEDGE_PATH = BUNDLED_KNOWLEDGE_DIR / "l2_knowledge.json"
 CULTURE_KNOWLEDGE_PATH = BUNDLED_KNOWLEDGE_DIR / "instruments_culture.json"
 ENRICHMENT_PATH = APP_DIR / "knowledge" / "bilingual_enrichment.json"
 
-# Samples: use env override, else full dataset/standardized if present, else bundled demo_samples/
+WEIGHTS_DIR = Path(
+    os.environ.get("MUSIC_WEIGHTS_DIR", str(BACKEND_DIR / "weights" / "m04_mit_ast"))
+).resolve()
+
 _default_samples = PARENT_REPO / "dataset" / "standardized"
 _bundled_samples = WEB_ROOT / "demo_samples"
 if os.environ.get("MUSIC_SAMPLES_DIR"):
@@ -32,8 +34,9 @@ SR = 22050
 N_FFT = 2048
 HOP_LENGTH = 512
 MAX_SECONDS = float(os.environ.get("MUSIC_MAX_SECONDS", "10.0"))
-MAX_UPLOAD_BYTES = int(os.environ.get("MUSIC_MAX_UPLOAD_BYTES", str(20 * 1024 * 1024)))
-RECOGNIZER_KIND = os.environ.get("MUSIC_RECOGNIZER", "null").strip().lower()
+# Raised limit to 250 MB so large audio/video files are accepted smoothly when client fallback occurs
+MAX_UPLOAD_BYTES = int(os.environ.get("MUSIC_MAX_UPLOAD_BYTES", str(250 * 1024 * 1024)))
+RECOGNIZER_KIND = os.environ.get("MUSIC_RECOGNIZER", "ast").strip().lower()
 
 CLASSES = (
     "acoustic_guitar",
@@ -50,4 +53,8 @@ CLASSES = (
     "violin",
 )
 
-ALLOWED_EXTENSIONS = {".wav", ".mp3", ".flac", ".ogg", ".oga", ".m4a", ".webm"}
+# Accept both audio and video containers — backend extracts ONLY the audio track
+ALLOWED_EXTENSIONS = {
+    ".wav", ".mp3", ".flac", ".ogg", ".oga", ".m4a", ".aac", ".opus", ".wma",
+    ".mp4", ".mov", ".m4v", ".mkv", ".webm", ".avi",
+}

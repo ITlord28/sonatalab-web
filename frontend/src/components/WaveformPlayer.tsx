@@ -9,8 +9,9 @@ interface Props {
   maxSeconds?: number;
   startS: number;
   endS: number;
-  onReadyDuration: (dur: number) => void;
+  onReadyDuration: (dur: number, decodedBuffer: AudioBuffer | null) => void;
   onRangeChange: (start: number, end: number) => void;
+  onDecodeError?: () => void;
 }
 
 function fmtTime(sec: number): string {
@@ -27,6 +28,7 @@ export const WaveformPlayer: React.FC<Props> = ({
   endS,
   onReadyDuration,
   onRangeChange,
+  onDecodeError,
 }) => {
   const { t } = useI18n();
   const containerRef = useRef<HTMLDivElement | null>(null);
@@ -36,6 +38,7 @@ export const WaveformPlayer: React.FC<Props> = ({
   const [playing, setPlaying] = useState(false);
   const [duration, setDuration] = useState(0);
   const [currentAbs, setCurrentAbs] = useState(0);
+  const [decodeFailed, setDecodeFailed] = useState(false);
 
   const rangeRef = useRef({ startS, endS });
   rangeRef.current = { startS, endS };
@@ -43,10 +46,13 @@ export const WaveformPlayer: React.FC<Props> = ({
   onReadyRef.current = onReadyDuration;
   const onRangeRef = useRef(onRangeChange);
   onRangeRef.current = onRangeChange;
+  const onDecodeErrRef = useRef(onDecodeError);
+  onDecodeErrRef.current = onDecodeError;
 
   useEffect(() => {
     const container = containerRef.current;
     if (!container || !audioUrl) return;
+    setDecodeFailed(false);
 
     const regions = RegionsPlugin.create();
     const ws = WaveSurfer.create({
@@ -64,12 +70,20 @@ export const WaveformPlayer: React.FC<Props> = ({
     });
     wsRef.current = ws;
 
-    ws.load(audioUrl);
+    ws.load(audioUrl).catch(() => {
+      setDecodeFailed(true);
+      onDecodeErrRef.current?.();
+    });
+
+    ws.on('error', () => {
+      setDecodeFailed(true);
+      onDecodeErrRef.current?.();
+    });
 
     ws.on('ready', (dur) => {
       setDuration(dur);
       const initEnd = Math.round(Math.min(dur, maxSeconds) * 10) / 10;
-      onReadyRef.current(dur);
+      onReadyRef.current(dur, ws.getDecodedData());
       onRangeRef.current(0, initEnd);
       regions.clearRegions();
       if (dur > maxSeconds + 0.05) {
@@ -150,6 +164,14 @@ export const WaveformPlayer: React.FC<Props> = ({
   };
 
   if (!audioUrl) return null;
+
+  if (decodeFailed) {
+    return (
+      <div className="card-warm" style={{ padding: '12px 14px', fontSize: 13.5, color: 'var(--ink-secondary)' }}>
+        {t.studio.serverExtractNotice}
+      </div>
+    );
+  }
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>

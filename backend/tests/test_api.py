@@ -23,7 +23,8 @@ def test_health_and_instruments_bilingual():
     assert r.status_code == 200
     body = r.json()
     assert body["max_seconds"] == 10.0
-    assert body["recognizer_configured"] is False
+    assert body["recognizer"] == "M04_mit_ast"
+    assert body["recognizer_configured"] is True
 
     r2 = client.get("/api/instruments")
     assert r2.status_code == 200
@@ -47,7 +48,7 @@ def test_analyze_upload_and_midi_download():
     data = r.json()
     assert data["summary"]["effective_mode"] == "monophonic"
     assert data["summary"]["pitch_range"]["median_note"] == "A4"
-    assert data["recognition"]["status"] == "not_configured"
+    assert data["recognition"]["status"] == "ok"
     assert len(data["l2_windows"]) >= 1
     assert len(data["l2_windows"][0]["features"]) == 127
 
@@ -92,4 +93,4 @@ def test_fast_recognize_trims_18s_to_10s():
     assert body["audio"]["was_trimmed"] is True
     assert abs(body["audio"]["analyzed_start_s"] - 5.0) < 0.05
     assert abs(body["audio"]["analyzed_duration_s"] - 10.0) < 0.05
-    assert body["recognition"]["status"] == "not_configured"
+    assert body["recognition"]["status"] == "ok"

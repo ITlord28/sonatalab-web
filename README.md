@@ -22,40 +22,20 @@ Sau đó mở trình duyệt tại: **http://127.0.0.1:8010** *(đổi cổng b�
 
 ---
 
-## 2. Trải nghiệm One Page
+## 2. Trải nghiệm One Page & Mô hình AI tích hợp sẵn
 
-- **Vào web dùng ngay:** Chọn **Nhập tệp âm thanh** (`.wav`, `.mp3`, `.flac`, `.ogg`, hoặc thử nhanh mẫu có sẵn) hoặc **Thu âm / Nghe Live Mic** (tối đa 10 giây).
+- **Vào web dùng ngay:** Chọn **Nhập tệp âm thanh / video** (`.wav`, `.mp3`, `.m4a`, `.flac`, `.ogg`, `.mp4`, `.mov`, `.webm` — giới hạn tới **250 MB**, trình duyệt tự tách riêng đoạn âm thanh ≤ 10 giây dạng Mono 22.05 kHz chỉ ~440 KB trước khi gửi lên để cực nhanh & nhẹ) hoặc **Thu âm / Nghe Live Mic** (tối đa 10 giây).
 - **Thanh chọn đoạn cắt 10 giây tự động:** Khi tải lên tệp dài hơn 10 giây, thanh chọn đoạn cắt tự động hiện ra (kéo vùng vàng trên sóng âm hoặc trượt thanh chọn điểm bắt đầu + chọn nhanh `3s / 5s / 10s` + nghe thử đúng đoạn cắt).
-- **Kết quả gọn, không rối mắt:** Sau khi nhận diện, màn hình chỉ hiển thị danh sách **các loại nhạc cụ có trong đoạn âm thanh**.
-- **Click vào nhạc cụ → mở hộp thoại chi tiết (Modal):** Xem hình ảnh rõ nét, mô tả dễ hiểu cho người không chuyên (màu âm, cách tạo tiếng, tầm âm), nguồn gốc văn hóa – tác phẩm tiêu biểu và **nghe thử âm thanh thật**.
-- **Nút `12 nhạc cụ` trên góc phải:** Tra cứu và nghe thử cả 12 nhạc cụ bất cứ lúc nào ngay trên cùng trang.
+- **Lõi AI hiệu suất cao nhất đã tích hợp sẵn — `M04_mit_ast` (MIT Audio Spectrogram Transformer, Fold 1 tốt nhất):**
+  - Hiệu năng kiểm thử đa nhãn (`mir_12_multilabel_v2`): **Test Macro-mAP 90,62%** (Độc tấu k=1: **96,01%**, Song tấu k=2: **91,60%**, Tam tấu k=3: **85,28%**), **Test Macro-F1 82,19%**, **Đàn Bầu AP 88,96%**.
+  - Chạy **100% ngoại tuyến** (trọng số float16 chia 2 shard đặt sẵn tại `backend/weights/m04_mit_ast/`), hỗ trợ tăng tốc Apple Silicon MPS / NVIDIA CUDA / CPU (~50 ms mỗi đoạn 3s trên MPS).
+- **Kết quả gọn & Hộp thoại nổi (Modal):** Sau khi nhận diện chỉ hiển thị danh sách **các loại nhạc cụ có trong đoạn âm thanh**; bấm vào từng loại để mở **Modal chi tiết** (ảnh, hiểu nhanh cho người mới, văn hóa–tác phẩm và nghe thử âm thanh thật).
 
 ---
 
-## 3. Hướng dẫn nhóm gắn lõi Mô hình Nhận diện sau này
+## 3. Đổi sang mô hình khác (tùy chọn)
 
-Khi nhóm chốt mô hình cuối cùng (XGBoost, CRNN, CNN14, Gated Fusion, hay Stacking):
-
-1. Tạo file mới trong `backend/app/recognition/` cài đặt `Recognizer` Protocol từ `backend/app/recognition/base.py`:
-   ```python
-   import numpy as np
-   from .base import Recognizer
-   from ..schemas import Candidate, RecognitionResult, RecognitionWindow
-
-   class TeamRecognizer:
-       name = "team_model"
-
-       def recognize(self, y: np.ndarray, sr: int) -> RecognitionResult:
-           # y là mảng float32 mono ở 22.050 Hz (tối đa 10 giây)
-           return RecognitionResult(
-               status="ok",
-               model_name=self.name,
-               windows=[...],  # dự đoán theo từng cửa sổ 3 giây (tùy chọn)
-               summary=[...],  # danh sách nhạc cụ phát hiện kèm độ tin cậy (0..1)
-           )
-   ```
-2. Đăng ký class này trong `backend/app/recognition/__init__.py` theo biến môi trường `MUSIC_RECOGNIZER`.
-3. Chạy lại server với `MUSIC_RECOGNIZER=team_model ./run_demo.sh` — **Frontend tự động hiển thị danh sách nhạc cụ thật và cho phép click mở thông tin chi tiết mà không cần sửa giao diện.**
+Hệ thống mặc định chạy `MUSIC_RECOGNIZER=ast` (`M04_mit_ast`). Nếu nhóm muốn thử mô hình khác (hoặc tắt model với `MUSIC_RECOGNIZER=null`), chỉ cần cài đặt `Recognizer` Protocol trong `backend/app/recognition/` và đăng ký tại `backend/app/recognition/__init__.py` — Frontend giữ nguyên 100%.
 
 ---
 

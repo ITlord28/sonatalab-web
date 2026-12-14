@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Loader2, Mic, Sparkles, Upload } from 'lucide-react';
 import { useI18n } from '../i18n/I18nContext';
 import { fetchSamples, recognizeAudioFile, recognizeBuiltInSample } from '../lib/api';
+import { sliceAudioBufferToCompactWav } from '../lib/audioTrim';
 import type { InstrumentProfile, RecognizeResponse, SampleGroup } from '../lib/types';
 import { WaveformPlayer } from '../components/WaveformPlayer';
 import { LiveMicPanel } from '../components/input/LiveMicPanel';
@@ -15,6 +16,11 @@ interface Props {
   externalSample?: { clsId: string; filename: string; url: string; seq: number } | null;
 }
 
+function formatSize(bytes: number): string {
+  if (bytes < 1024 * 1024) return `${Math.max(1, Math.round(bytes / 1024))} KB`;
+  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+}
+
 export const OnePageStudio: React.FC<Props> = ({
   instruments,
   onSelectInstrument,
@@ -26,10 +32,12 @@ export const OnePageStudio: React.FC<Props> = ({
   const [audioUrl, setAudioUrl] = useState<string | null>(null);
   const [audioBlob, setAudioBlob] = useState<Blob | null>(null);
   const [audioFilename, setAudioFilename] = useState('');
+  const [decodedBuffer, setDecodedBuffer] = useState<AudioBuffer | null>(null);
   const [activeSample, setActiveSample] = useState<{ clsId: string; filename: string } | null>(null);
 
   const [startS, setStartS] = useState(0);
   const [endS, setEndS] = useState(10);
+  const [uploadStats, setUploadStats] = useState<string | null>(null);
 
   // Quick sample picker
   const [sampleGroups, setSampleGroups] = useState<SampleGroup[]>([]);
@@ -63,7 +71,6 @@ export const OnePageStudio: React.FC<Props> = ({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Load sample chosen from InstrumentModal
   useEffect(() => {
     if (!externalSample) return;
     loadSample(externalSample.clsId, externalSample.filename, externalSample.url);
@@ -78,9 +85,11 @@ export const OnePageStudio: React.FC<Props> = ({
     setAudioUrl(url);
     setAudioBlob(blob);
     setAudioFilename(filename);
+    setDecodedBuffer(null);
     setActiveSample(null);
     setStartS(0);
     setEndS(10);
+    setUploadStats(null);
     setError(null);
     setResponse(null);
   };
@@ -90,9 +99,11 @@ export const OnePageStudio: React.FC<Props> = ({
     setAudioUrl(url);
     setAudioBlob(null);
     setAudioFilename(filename);
+    setDecodedBuffer(null);
     setActiveSample({ clsId, filename });
     setStartS(0);
     setEndS(10);
+    setUploadStats(null);
     setError(null);
     setResponse(null);
   };
@@ -101,19 +112,38 @@ export const OnePageStudio: React.FC<Props> = ({
     if (!audioBlob && !activeSample) return;
     setLoading(true);
     setError(null);
+    setUploadStats(null);
     try {
       const dur = Math.max(0.2, Math.min(10, endS - startS));
-      const res = activeSample
-        ? await recognizeBuiltInSample(activeSample.clsId, activeSample.filename, {
-            startS,
-            durationS: dur,
-            lang,
-          })
-        : await recognizeAudioFile(audioBlob!, audioFilename || 'audio.wav', {
-            startS,
-            durationS: dur,
-            lang,
-          });
+      let res: RecognizeResponse;
+
+      if (activeSample) {
+        res = await recognizeBuiltInSample(activeSample.clsId, activeSample.filename, {
+          startS,
+          durationS: dur,
+          lang,
+        });
+      } else if (decodedBuffer) {
+        // Optimize upload: slice ONLY the selected <= 10s audio segment as 22.05 kHz mono WAV (~440 KB max!)
+        const compactWav = await sliceAudioBufferToCompactWav(decodedBuffer, startS, endS);
+        const origSize = audioBlob!.size;
+        if (origSize > compactWav.size * 1.3) {
+          setUploadStats(`${formatSize(origSize)} → ${formatSize(compactWav.size)}`);
+        }
+        const baseName = (audioFilename || 'clip').replace(/\.[^.]+$/, '') + '.wav';
+        res = await recognizeAudioFile(compactWav, baseName, {
+          startS: 0,
+          durationS: dur,
+          lang,
+        });
+      } else {
+        // Fallback for video/audio containers the browser couldn't decode directly: upload and extract on server
+        res = await recognizeAudioFile(audioBlob!, audioFilename || 'media.mp4', {
+          startS,
+          durationS: dur,
+          lang,
+        });
+      }
       setResponse(res);
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
@@ -133,12 +163,8 @@ export const OnePageStudio: React.FC<Props> = ({
   return (
     <main className="page staff-lines" style={{ backgroundPosition: 'center 22px' }}>
       <div className="container" style={{ maxWidth: 840, display: 'flex', flexDirection: 'column', gap: 22 }}>
-        {/* Clean centered title */}
         <div style={{ textAlign: 'center', paddingTop: 6 }}>
-          <h1
-            className="display-title"
-            style={{ fontSize: 'clamp(28px, 4.2vw, 40px)', marginBottom: 10 }}
-          >
+          <h1 className="display-title" style={{ fontSize: 'clamp(28px, 4.2vw, 40px)', marginBottom: 10 }}>
             {t.studio.title}
           </h1>
           <p className="secondary" style={{ margin: '0 auto', maxWidth: '58ch', fontSize: 15 }}>
@@ -203,7 +229,7 @@ export const OnePageStudio: React.FC<Props> = ({
             })}
           </div>
 
-          {/* Upload Area */}
+          {/* Upload Area (Accepts ANY audio or video container) */}
           {inputTab === 'upload' && (
             <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
               <div
@@ -226,7 +252,7 @@ export const OnePageStudio: React.FC<Props> = ({
                 <input
                   ref={fileInputRef}
                   type="file"
-                  accept=".wav,.mp3,.flac,.ogg,.m4a,audio/*"
+                  accept="audio/*,video/*,.wav,.mp3,.m4a,.flac,.ogg,.aac,.opus,.mp4,.mov,.mkv,.webm"
                   style={{ display: 'none' }}
                   onChange={(e) => {
                     const file = e.target.files?.[0];
@@ -239,10 +265,16 @@ export const OnePageStudio: React.FC<Props> = ({
                   {t.studio.dropSub}
                 </div>
                 {audioFilename && (
-                  <div style={{ marginTop: 10 }}>
+                  <div style={{ marginTop: 10, display: 'flex', justifyContent: 'center', gap: 8, flexWrap: 'wrap' }}>
                     <span className="pill pill-gold">
                       {t.studio.selectedFile}: {audioFilename}
+                      {audioBlob ? ` (${formatSize(audioBlob.size)})` : ''}
                     </span>
+                    {uploadStats && (
+                      <span className="pill pill-teal">
+                        {t.studio.optimizedBadge}: {uploadStats}
+                      </span>
+                    )}
                   </div>
                 )}
               </div>
@@ -302,11 +334,15 @@ export const OnePageStudio: React.FC<Props> = ({
               maxSeconds={10}
               startS={startS}
               endS={endS}
-              onReadyDuration={(dur) => setEndS(Math.round(Math.min(10, dur) * 10) / 10)}
+              onReadyDuration={(dur, buf) => {
+                setEndS(Math.round(Math.min(10, dur) * 10) / 10);
+                setDecodedBuffer(buf);
+              }}
               onRangeChange={(s, e) => {
                 setStartS(s);
                 setEndS(e);
               }}
+              onDecodeError={() => setDecodedBuffer(null)}
             />
           )}
 
