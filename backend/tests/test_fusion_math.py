@@ -8,8 +8,10 @@ from pathlib import Path
 import numpy as np
 
 from app.config import CLASSES, COUNCIL_WEIGHTS_DIR
+from app.recognition.branch_1d import extract_batch_475, extract_features_475
 from app.recognition.fusion_math import (
     COUNCIL_2D_KEYS,
+    COUNCIL_8_KEYS,
     aggregate_window_probs,
     build_all_instrument_meters,
     fuse_logit_simplex,
@@ -114,3 +116,48 @@ def test_build_all_instrument_meters_returns_12_sorted_with_thresholds():
     assert meters[1]["active_windows"] == 1
     assert meters[1]["peak_time_s"] == 0.0
     assert all(m["detected"] is False for m in meters[2:])
+
+
+def test_renormalize_8_models_identity_and_7_model_drop():
+    cfg = json.loads((COUNCIL_WEIGHTS_DIR / "fusion_config_v21.json").read_text(encoding="utf-8"))
+    W_full = np.array(cfg["weights_12x8"], dtype=np.float32)
+    W_8 = renormalize_subset_weights(W_full, cfg["model_keys"], COUNCIL_8_KEYS)
+    assert W_8.shape == (12, 8)
+    assert np.allclose(W_8, W_full / W_full.sum(axis=1, keepdims=True), atol=1e-5)
+
+    # Dropping SVM-RBF must renormalize remaining 7 rows to sum to 1.0
+    keys_7 = [k for k in COUNCIL_8_KEYS if k != "M01_svm_rbf_475"]
+    W_7 = renormalize_subset_weights(W_full, cfg["model_keys"], keys_7)
+    assert W_7.shape == (12, 7)
+    assert np.allclose(W_7.sum(axis=1), 1.0, atol=1e-5)
+
+
+def test_agreement_scoring_8_models_majority_is_5():
+    thresholds = np.full(12, 0.45, dtype=np.float32)
+    fused = np.full(12, 0.1, dtype=np.float32)
+    per_model = np.full((8, 12), 0.1, dtype=np.float32)
+
+    # 5/8 agreeing -> high confidence
+    fused[2] = 0.50
+    per_model[:5, 2] = 0.60
+    # 4/8 agreeing & barely above threshold -> medium confidence
+    fused[7] = 0.48
+    per_model[:4, 7] = 0.55
+
+    items = score_council_agreement(fused, per_model, COUNCIL_8_KEYS, list(CLASSES), thresholds)
+    assert items[0]["label"] == "dan_bau" and items[0]["confidence_tier"] == "high"
+    assert items[0]["models_agree"] == 5 and items[0]["total_models"] == 8
+    assert items[1]["label"] == "piano" and items[1]["confidence_tier"] == "medium"
+    assert items[1]["models_agree"] == 4 and items[1]["total_models"] == 8
+
+
+def test_extract_features_475_shape_and_batch():
+    rng = np.random.default_rng(7)
+    t = np.linspace(0.0, 3.0, 66150, dtype=np.float32)
+    chunks = [0.08 * np.sin(2 * np.pi * (220 + 50 * i) * t) + 0.01 * rng.standard_normal(66150).astype(np.float32) for i in range(4)]
+    v0 = extract_features_475(chunks[0])
+    assert v0.shape == (475,) and v0.dtype == np.float32
+    assert np.all(np.isfinite(v0))
+    mat = extract_batch_475(chunks, max_workers=2)
+    assert mat.shape == (4, 475)
+    assert np.allclose(mat[0], v0, atol=1e-6)

@@ -16,4 +16,8 @@ Thumbs.db
 
 # Large V2.1 council weights are distributed via GitHub Release (manifest.json stays tracked)
 backend/weights/council_v21/*.pt
+backend/weights/council_v21/*.npz
+backend/weights/council_v21/*.joblib
+backend/weights/council_v21/*.lgb.json
+backend/weights/council_v21/*.lgb.json.gz
 release_assets/

@@ -1,8 +1,12 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { forwardRef, useEffect, useImperativeHandle, useRef, useState } from 'react';
 import WaveSurfer from 'wavesurfer.js';
 import RegionsPlugin from 'wavesurfer.js/dist/plugins/regions.esm.js';
 import { Clock, Pause, Play, Scissors } from 'lucide-react';
 import { useI18n } from '../i18n/I18nContext';
+
+export interface WaveformPlayerHandle {
+  seekAndPlay: (timeS: number) => void;
+}
 
 interface Props {
   audioUrl: string | null;
@@ -10,7 +14,6 @@ interface Props {
   trimTriggerSeconds?: number;
   startS: number;
   endS: number;
-  seekRequest?: { timeS: number; seq: number } | null;
   onReadyDuration: (dur: number, decodedBuffer: AudioBuffer | null) => void;
   onRangeChange: (start: number, end: number) => void;
   onDecodeError?: () => void;
@@ -33,17 +36,19 @@ function fmtSpan(sec: number, isVi: boolean): string {
   return isVi ? (s > 0 ? `${m}p ${s}s` : `${m} phút`) : s > 0 ? `${m}m ${s}s` : `${m} min`;
 }
 
-export const WaveformPlayer: React.FC<Props> = ({
-  audioUrl,
-  maxSeconds = 600,
-  trimTriggerSeconds = 10,
-  startS,
-  endS,
-  seekRequest,
-  onReadyDuration,
-  onRangeChange,
-  onDecodeError,
-}) => {
+export const WaveformPlayer = forwardRef<WaveformPlayerHandle, Props>(function WaveformPlayer(
+  {
+    audioUrl,
+    maxSeconds = 600,
+    trimTriggerSeconds = 10,
+    startS,
+    endS,
+    onReadyDuration,
+    onRangeChange,
+    onDecodeError,
+  },
+  ref
+) {
   const { lang, t } = useI18n();
   const wrapperRef = useRef<HTMLDivElement | null>(null);
   const containerRef = useRef<HTMLDivElement | null>(null);
@@ -150,25 +155,50 @@ export const WaveformPlayer: React.FC<Props> = ({
     };
   }, [audioUrl, maxSeconds, trimTriggerSeconds]);
 
-  useEffect(() => {
-    if (!seekRequest) return;
-    const ws = wsRef.current;
-    if (!ws || duration <= 0) return;
-    const target = Math.max(0, Math.min(Math.max(0, duration - 0.15), seekRequest.timeS));
-    // If user shrank the selection region past target, widen endS safely so playback won't pause immediately
-    const { startS: curS, endS: curE } = rangeRef.current;
-    if (curE > curS && (target < curS || target >= curE - 0.1)) {
-      const nextEnd = Math.min(duration, Math.max(curE, target + 5));
-      const nextStart = Math.min(curS, target);
-      if (nextEnd - nextStart <= maxSeconds) {
-        onRangeRef.current(Math.round(nextStart * 10) / 10, Math.round(nextEnd * 10) / 10);
-        regionRef.current?.setOptions({ start: nextStart, end: nextEnd });
-      }
-    }
-    ws.setTime(target);
-    ws.play().catch(() => {});
-    wrapperRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-  }, [seekRequest, duration, maxSeconds]);
+  useImperativeHandle(
+    ref,
+    () => ({
+      seekAndPlay: (timeS: number) => {
+        const ws = wsRef.current;
+        if (!ws) return;
+        const dur = ws.getDuration() || duration;
+        if (dur <= 0) return;
+
+        const target = Math.max(0, Math.min(Math.max(0, dur - 0.25), timeS));
+        // Update rangeRef synchronously BEFORE play() so timeupdate never auto-pauses on a stale endS
+        const { startS: curS, endS: curE } = rangeRef.current;
+        if (curE > curS && (target < curS || target >= curE - 0.15)) {
+          let nextStart = Math.min(curS, target);
+          let nextEnd = Math.min(dur, Math.max(curE, target + 8));
+          if (nextEnd - nextStart > maxSeconds) {
+            nextStart = target;
+            nextEnd = Math.min(dur, target + Math.min(30, maxSeconds));
+          }
+          const rs = Math.round(nextStart * 10) / 10;
+          const re = Math.round(nextEnd * 10) / 10;
+          rangeRef.current = { startS: rs, endS: re };
+          onRangeRef.current(rs, re);
+          regionRef.current?.setOptions({ start: rs, end: re });
+        }
+
+        // Scroll first, then seek & play SYNCHRONOUSLY inside the user click gesture (avoids autoplay block)
+        wrapperRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        ws.setTime(target);
+        setCurrentAbs(target);
+        ws.play(target).catch(() => {
+          // Fallback: call underlying HTMLMediaElement directly
+          try {
+            const media = ws.getMediaElement();
+            media.currentTime = target;
+            void media.play();
+          } catch {
+            // ignore
+          }
+        });
+      },
+    }),
+    [duration, maxSeconds]
+  );
 
   const showTrimmer = duration > trimTriggerSeconds + 0.05;
   const maxSelectableLen = Math.min(duration || maxSeconds, maxSeconds);
@@ -360,4 +390,4 @@ export const WaveformPlayer: React.FC<Props> = ({
       )}
     </div>
   );
-};
+});

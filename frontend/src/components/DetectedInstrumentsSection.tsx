@@ -16,11 +16,14 @@ const PREVIEW_CANDIDATES: Candidate[] = [
 ];
 
 const MODEL_SHORT_LABELS: Record<string, string> = {
-  M04_mit_ast: 'MIT AST',
-  M02_convnext_acoustic: 'ConvNeXt-Ac',
+  M01_resmlp_asl_475: 'ResMLP-ASL',
+  M01_svm_rbf_475: 'SVM-RBF',
+  M01_lightgbm_475: 'LightGBM',
   M02_convnext_dry: 'ConvNeXt-Dry',
-  M04_cnn14_bigru_sed: 'CNN14-SED',
+  M02_convnext_acoustic: 'ConvNeXt-Ac',
   M04_audiocrnn: 'AudioCRNN',
+  M04_cnn14_bigru_sed: 'CNN14-SED',
+  M04_mit_ast: 'MIT AST',
 };
 
 export const DetectedInstrumentsSection: React.FC<Props> = ({
@@ -117,11 +120,10 @@ export const DetectedInstrumentsSection: React.FC<Props> = ({
             gap: 14,
           }}
         >
-          {items.map((cand, idx) => {
+          {items.map((cand) => {
             const prof = instMap.get(cand.label);
             const name = prof ? prof.name[lang] : cand.label;
             const pct = Math.round(cand.score * 100);
-            const isTop = idx === 0;
 
             return (
               <button
@@ -133,8 +135,8 @@ export const DetectedInstrumentsSection: React.FC<Props> = ({
                   padding: 0,
                   overflow: 'hidden',
                   borderRadius: 14,
-                  border: isTop ? '1.5px solid var(--gold-500)' : '1px solid var(--border)',
-                  background: isTop ? 'var(--gold-50)' : '#ffffff',
+                  border: '1.5px solid var(--gold-500)',
+                  background: 'var(--gold-50)',
                   cursor: prof ? 'pointer' : 'default',
                   boxShadow: 'var(--shadow-sm)',
                   display: 'flex',
@@ -153,38 +155,17 @@ export const DetectedInstrumentsSection: React.FC<Props> = ({
                 <div style={{ padding: '14px 16px', display: 'flex', flexDirection: 'column', gap: 8, width: '100%' }}>
                   <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
                     <span style={{ fontWeight: 600, fontSize: 15.5, color: 'var(--ink)' }}>{name}</span>
-                    <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6, flexShrink: 0 }}>
-                      {cand.confidence_tier && (
-                        <span
-                          style={{
-                            fontSize: 11.5,
-                            fontWeight: 600,
-                            padding: '2px 8px',
-                            borderRadius: 99,
-                            background:
-                              cand.confidence_tier === 'high' ? '#e7f6ec' : '#fef3c7',
-                            color:
-                              cand.confidence_tier === 'high' ? '#166534' : '#92400e',
-                            border:
-                              cand.confidence_tier === 'high'
-                                ? '1px solid #bbf7d0'
-                                : '1px solid #fde68a',
-                          }}
-                        >
-                          {cand.confidence_tier === 'high' ? t.studio.tierHigh : t.studio.tierMedium}
-                        </span>
-                      )}
-                      <span
-                        style={{
-                          fontFamily: 'var(--font-mono)',
-                          fontWeight: 700,
-                          fontSize: 14,
-                          color: 'var(--gold-700)',
-                        }}
-                      >
-                        {pct}%
-                      </span>
-                    </div>
+                    <span
+                      style={{
+                        fontFamily: 'var(--font-mono)',
+                        fontWeight: 700,
+                        fontSize: 14,
+                        color: 'var(--gold-700)',
+                        flexShrink: 0,
+                      }}
+                    >
+                      {pct}%
+                    </span>
                   </div>
 
                   <div style={{ height: 6, borderRadius: 99, background: 'var(--surface-alt)', overflow: 'hidden' }}>
@@ -193,7 +174,7 @@ export const DetectedInstrumentsSection: React.FC<Props> = ({
                         width: `${Math.max(4, pct)}%`,
                         height: '100%',
                         borderRadius: 99,
-                        background: isTop ? 'var(--gold-600)' : 'var(--gold-300)',
+                        background: 'var(--gold-600)',
                       }}
                     />
                   </div>
@@ -217,15 +198,42 @@ export const DetectedInstrumentsSection: React.FC<Props> = ({
                         {cand.models_agree ?? 0}/{cand.total_models ?? Object.keys(cand.model_votes).length}{' '}
                         {t.studio.debugAgree}
                       </div>
-                      {Object.entries(cand.model_votes).map(([mk, mv]) => (
-                        <div
-                          key={mk}
-                          style={{ display: 'flex', justifyContent: 'space-between', fontFamily: 'var(--font-mono)' }}
-                        >
-                          <span>{MODEL_SHORT_LABELS[mk] ?? mk}</span>
-                          <span>{Math.round(mv * 100)}%</span>
-                        </div>
-                      ))}
+                      {(() => {
+                        const entries = Object.entries(cand.model_votes);
+                        const branch1d = entries.filter(([mk]) => mk.startsWith('M01_'));
+                        const branch2d = entries.filter(([mk]) => !mk.startsWith('M01_'));
+                        const renderRow = ([mk, mv]: [string, number]) => (
+                          <div
+                            key={mk}
+                            style={{ display: 'flex', justifyContent: 'space-between', fontFamily: 'var(--font-mono)' }}
+                          >
+                            <span>{MODEL_SHORT_LABELS[mk] ?? mk}</span>
+                            <span>{Math.round(mv * 100)}%</span>
+                          </div>
+                        );
+                        if (branch1d.length === 0) return entries.map(renderRow);
+                        return (
+                          <>
+                            <div style={{ fontSize: 10.5, fontWeight: 600, color: 'var(--ink-muted)', marginTop: 2 }}>
+                              {lang === 'en' ? '1D Branch (M01)' : 'Nhánh 1D (M01)'}
+                            </div>
+                            {branch1d.map(renderRow)}
+                            <div
+                              style={{
+                                fontSize: 10.5,
+                                fontWeight: 600,
+                                color: 'var(--ink-muted)',
+                                marginTop: 4,
+                                paddingTop: 3,
+                                borderTop: '1px dashed var(--border)',
+                              }}
+                            >
+                              {lang === 'en' ? '2D Branch (M02 · M04)' : 'Nhánh 2D (M02 · M04)'}
+                            </div>
+                            {branch2d.map(renderRow)}
+                          </>
+                        );
+                      })()}
                     </div>
                   )}
 

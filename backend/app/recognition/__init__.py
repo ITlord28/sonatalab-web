@@ -1,7 +1,8 @@
 """Registry for recognition backends.
 
-Defaults to the 5-model 2D Council V2.1 (81.45% Real T2 mAP, 68.79% Macro-F1),
-falling back seamlessly to single MIT AST or NullRecognizer if weights are absent.
+Defaults to the 8-model Multimodal Council V2.1 (LLM-Guided Fusion 12x8: 3x 1D + 5x 2D,
+81.07% Real T2 mAP / 91.14% T1 mAP), gracefully degrading to any available subset
+(e.g. 5x 2D), single MIT AST, or NullRecognizer if weights are absent.
 """
 
 from __future__ import annotations

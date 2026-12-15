@@ -1,9 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Loader2, Mic, Sparkles, Upload, X } from 'lucide-react';
 import { useI18n } from '../i18n/I18nContext';
-import { fetchSamples, recognizeAudioFile, recognizeBuiltInSample } from '../lib/api';
+import { recognizeAudioFile, recognizeBuiltInSample } from '../lib/api';
 import { MAX_RECOGNIZE_SECONDS, sliceAudioBufferToCompactWav } from '../lib/audioTrim';
-import type { InstrumentProfile, RecognizeResponse, SampleGroup } from '../lib/types';
+import type { InstrumentProfile, RecognizeResponse } from '../lib/types';
 import { WaveformPlayer } from '../components/WaveformPlayer';
 import { LiveMicPanel } from '../components/input/LiveMicPanel';
 import { DetectedInstrumentsSection } from '../components/DetectedInstrumentsSection';
@@ -38,13 +38,7 @@ export const OnePageStudio: React.FC<Props> = ({
 
   const [startS, setStartS] = useState(0);
   const [endS, setEndS] = useState(MAX_RECOGNIZE_SECONDS);
-  const [analyzedOffsetS, setAnalyzedOffsetS] = useState(0);
-  const [seekRequest, setSeekRequest] = useState<{ timeS: number; seq: number } | null>(null);
   const [uploadStats, setUploadStats] = useState<string | null>(null);
-
-  // Quick sample picker
-  const [sampleGroups, setSampleGroups] = useState<SampleGroup[]>([]);
-  const [pickedCls, setPickedCls] = useState('dan_bau');
 
   // Recognition result
   const [loading, setLoading] = useState(false);
@@ -62,18 +56,7 @@ export const OnePageStudio: React.FC<Props> = ({
     }
   };
 
-  useEffect(() => {
-    fetchSamples()
-      .then((groups) => {
-        setSampleGroups(groups);
-        if (groups.length > 0 && !groups.some((g) => g.id === pickedCls)) {
-          setPickedCls(groups[0].id);
-        }
-      })
-      .catch(() => {});
-    return () => clearObjectUrl();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  useEffect(() => () => clearObjectUrl(), []);
 
   useEffect(() => {
     if (!externalSample) return;
@@ -183,7 +166,6 @@ export const OnePageStudio: React.FC<Props> = ({
           });
         }
       }
-      setAnalyzedOffsetS(sliceStart);
       setResponse(res);
     } catch (e) {
       if (e instanceof DOMException && e.name === 'AbortError') return;
@@ -193,14 +175,6 @@ export const OnePageStudio: React.FC<Props> = ({
         abortRef.current = null;
         setLoading(false);
       }
-    }
-  };
-
-  const handleQuickLoadSample = () => {
-    const grp = sampleGroups.find((g) => g.id === pickedCls);
-    const clip = grp?.samples[0];
-    if (grp && clip) {
-      loadSample(grp.id, clip.filename, clip.url);
     }
   };
 
@@ -322,44 +296,6 @@ export const OnePageStudio: React.FC<Props> = ({
                   </div>
                 )}
               </div>
-
-              {/* Subtle built-in sample helper */}
-              {sampleGroups.length > 0 && (
-                <div
-                  style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    flexWrap: 'wrap',
-                    gap: 8,
-                    fontSize: 13.5,
-                    color: 'var(--ink-muted)',
-                  }}
-                >
-                  <span>{t.studio.trySamplePrompt}</span>
-                  <select
-                    value={pickedCls}
-                    onChange={(e) => setPickedCls(e.target.value)}
-                    style={{
-                      padding: '5px 10px',
-                      borderRadius: 8,
-                      border: '1px solid var(--border-strong)',
-                      background: '#fff',
-                      color: 'var(--ink)',
-                      fontSize: 13.5,
-                    }}
-                  >
-                    {sampleGroups.map((g) => (
-                      <option key={g.id} value={g.id}>
-                        {g.name[lang]}
-                      </option>
-                    ))}
-                  </select>
-                  <button type="button" className="btn btn-soft btn-sm" onClick={handleQuickLoadSample}>
-                    {t.studio.loadSampleBtn}
-                  </button>
-                </div>
-              )}
             </div>
           )}
 
@@ -379,7 +315,6 @@ export const OnePageStudio: React.FC<Props> = ({
               trimTriggerSeconds={10}
               startS={startS}
               endS={endS}
-              seekRequest={seekRequest}
               onReadyDuration={(dur, buf) => {
                 setEndS(Math.round(Math.min(MAX_RECOGNIZE_SECONDS, dur) * 10) / 10);
                 setDecodedBuffer(buf);
@@ -429,12 +364,7 @@ export const OnePageStudio: React.FC<Props> = ({
                 <ConfidenceMeterSection
                   allScores={response.recognition.all_scores}
                   instruments={instruments}
-                  clipDurationS={response.audio.analyzed_duration_s}
-                  clipOffsetS={analyzedOffsetS}
                   onSelectInstrument={onSelectInstrument}
-                  onSeekToTime={(absSec) =>
-                    setSeekRequest((prev) => ({ timeS: absSec, seq: (prev?.seq ?? 0) + 1 }))
-                  }
                 />
               )}
           </>

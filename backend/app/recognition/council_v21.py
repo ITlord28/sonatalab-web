@@ -1,12 +1,14 @@
-"""5-Model 2D Council V2.1 Recognizer (MIT AST + 2x ConvNeXt + CNN14-BiGRU-SED + AudioCRNN).
+"""8-Model Multimodal Council V2.1 Recognizer (LLM-Guided Fusion 12x8: 3x 1D + 5x 2D).
 
-Combines all five 2D spectrogram models from V2.1 (mir_12_multilabel_v2_1, 8,641 WAVs)
-via per-instrument Logit-Simplex Fusion (weights renormalized from the 12x8 optimal matrix
-with the 1D branch removed — empirically outperforming both AST solo and full 8-model 1D+2D
-on the 120-clip Real Ensemble T2 benchmark: 81.45% mAP, 68.79% Macro-F1, 88.89% Accuracy).
+Combines all eight V2.1 models trained on mir_12_multilabel_v2_1 (8,641 WAVs):
+- Branch 1 (M01, 475 Librosa features): Tabular ResMLP (ASL), SVM-RBF, LightGBM
+- Branch 2 (M02, 22.05 kHz): ConvNeXt-Tiny (DryMix), ConvNeXt-Tiny (AcousticMix)
+- Branch 2 (M04, 22.05 / 16 kHz): AudioCRNN, PANNs CNN14-BiGRU-SED, MIT AST
 
-Supports graceful degradation: if a subset of model weight files is present on disk,
-the remaining models are loaded and row weights are automatically renormalized.
+Benchmarked on 120 real multi-instrument ensemble clips (T2):
+- Full 8/8: 81.07% Macro-mAP | 66.56% Macro-F1 | 88.33% Class Accuracy (91.14% T1 mAP).
+- Supports graceful degradation (or MUSIC_ENABLE_1D=0): missing models are skipped and
+  each instrument row is automatically renormalized to sum to 1.0.
 """
 
 from __future__ import annotations
@@ -14,6 +16,8 @@ from __future__ import annotations
 import json
 import logging
 import math
+import os
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import Any
 
@@ -25,7 +29,7 @@ import torch.nn.functional as F
 import torchaudio
 from scipy.signal.windows import hann as scipy_hann
 
-from ..config import CLASSES, COUNCIL_WEIGHTS_DIR
+from ..config import CLASSES, COUNCIL_WEIGHTS_DIR, ENABLE_1D_BRANCH
 from ..schemas import Candidate, InstrumentMeter, RecognitionResult, RecognitionWindow
 from .ast_model import (
     AST_SR,
@@ -34,8 +38,10 @@ from .ast_model import (
     _normalize_window,
     _resample_to_16k,
 )
+from .branch_1d import Branch1DRunner, extract_batch_475
 from .fusion_math import (
     COUNCIL_2D_KEYS,
+    COUNCIL_8_KEYS,
     aggregate_window_probs,
     build_all_instrument_meters,
     fuse_logit_simplex,
@@ -440,11 +446,15 @@ def _read_temps(cfg_path: Path, classes: list[str]) -> np.ndarray:
 
 
 class CouncilV21Recognizer:
-    """5-Model 2D Council V2.1 recognizer (81.45% Real T2 mAP, 68.79% Macro-F1)."""
+    """8-Model Multimodal Council V2.1 recognizer (LLM-Guided Fusion 12x8)."""
 
-    name = "2D Council V2.1 (5 models)"
+    name = "LLM-Guided Fusion V2.1 (8/8 models)"
 
-    def __init__(self, weights_root: Path = COUNCIL_WEIGHTS_DIR) -> None:
+    def __init__(
+        self,
+        weights_root: Path = COUNCIL_WEIGHTS_DIR,
+        enable_1d: bool | None = None,
+    ) -> None:
         self.weights_root = Path(weights_root)
         cfg_p = self.weights_root / "fusion_config_v21.json"
         if not cfg_p.is_file():
@@ -466,19 +476,32 @@ class CouncilV21Recognizer:
 
         self.models: dict[str, tuple[nn.Module, np.ndarray | None, str]] = {}
         self.crnn_fe: LogMelFrontend | None = None
+        self.branch_1d: Branch1DRunner | None = None
+
+        use_1d = ENABLE_1D_BRANCH if enable_1d is None else bool(enable_1d)
+        if use_1d:
+            runner = Branch1DRunner(self.weights_root, self.device, num_classes=len(self.classes))
+            if runner.has_models:
+                self.branch_1d = runner
+            else:
+                logger.info("No 1D V2.1 weights found in %s; running 2D-only subset.", self.weights_root)
 
         self._load_all_available()
-        if not self.models:
+        loaded_2d = [k for k in COUNCIL_2D_KEYS if k in self.models]
+        loaded_1d = list(self.branch_1d.active_keys) if self.branch_1d is not None else []
+        loaded_set = set(loaded_1d) | set(loaded_2d)
+        if not loaded_set:
             raise FileNotFoundError(
-                f"No V2.1 2D council weights found in {self.weights_root}. "
+                f"No V2.1 council weights found in {self.weights_root}. "
                 "Run `python backend/scripts/download_weights.py` to fetch weights from GitHub Release."
             )
 
-        self.active_keys: list[str] = [k for k in COUNCIL_2D_KEYS if k in self.models]
+        self.active_2d_keys: list[str] = loaded_2d
+        self.active_keys: list[str] = [k for k in COUNCIL_8_KEYS if k in loaded_set]
         self.weights_active = renormalize_subset_weights(
             self.full_weights, self.full_model_keys, self.active_keys
         )
-        self.name = f"2D Council V2.1 ({len(self.active_keys)}/5 models)"
+        self.name = f"LLM-Guided Fusion V2.1 ({len(self.active_keys)}/8 models)"
         logger.info("Loaded %s on %s: %s", self.name, self.device, ", ".join(self.active_keys))
 
     def _find_weight_file(self, model_key: str) -> Path | None:
@@ -551,32 +574,66 @@ class CouncilV21Recognizer:
     ) -> tuple[np.ndarray, np.ndarray]:
         """Run every active council model in bounded mini-batches of 3 s windows.
 
+        When an accelerator (MPS/CUDA) is active, CPU extraction of the 475-dim 1D
+        features overlaps the 2D neural mini-batch loop (PyTorch/MPS stays strictly
+        on the caller thread to avoid Metal/CUDA concurrency hazards).
+
         Returns:
             (fused_probs [W, 12], per_model_probs [M, W, 12])
         """
         n_win = len(chunks_22k)
-        per_model_batches: list[list[np.ndarray]] = [[] for _ in self.active_keys]
+        use_1d = self.branch_1d is not None and self.branch_1d.has_models
+        overlap_cpu_1d = use_1d and bool(self.active_2d_keys) and self.device.type != "cpu"
+        cpu = os.cpu_count() or 4
 
-        for b0 in range(0, n_win, INFER_BATCH_SIZE):
-            b1 = min(n_win, b0 + INFER_BATCH_SIZE)
-            b22 = torch.from_numpy(np.stack(chunks_22k[b0:b1], axis=0)).to(self.device)
-            b16 = torch.from_numpy(np.stack(chunks_16k[b0:b1], axis=0)).to(self.device)
-            crnn_mel = self.crnn_fe(b22) if self.crnn_fe is not None else None
+        feat_pool: ThreadPoolExecutor | None = None
+        feat_future = None
+        x_475: np.ndarray | None = None
 
-            for m_idx, key in enumerate(self.active_keys):
-                model, temps, inp_kind = self.models[key]
-                if inp_kind == "22k":
-                    logits = model(b22).float().cpu().numpy()
-                elif inp_kind == "crnn":
-                    logits = model(crnn_mel).float().cpu().numpy()
-                else:
-                    logits = model(b16).float().cpu().numpy()
-                if temps is not None:
-                    logits = logits / temps[None, :]
-                per_model_batches[m_idx].append(sigmoid(logits).astype(np.float32))
+        if overlap_cpu_1d:
+            # Leave ~2 cores free for the caller thread driving MPS/CUDA dispatch
+            feat_workers = min(6, max(2, cpu - 2))
+            feat_pool = ThreadPoolExecutor(max_workers=1)
+            feat_future = feat_pool.submit(extract_batch_475, chunks_22k, feat_workers)
+        elif use_1d:
+            x_475 = extract_batch_475(chunks_22k, max_workers=min(4, max(1, cpu)))
 
-        per_model = [np.concatenate(parts, axis=0) for parts in per_model_batches]
-        probs_stack = np.stack(per_model, axis=0)  # (M, W, 12)
+        probs_by_key: dict[str, np.ndarray] = {}
+        try:
+            if self.active_2d_keys:
+                per_2d_batches: list[list[np.ndarray]] = [[] for _ in self.active_2d_keys]
+                for b0 in range(0, n_win, INFER_BATCH_SIZE):
+                    b1 = min(n_win, b0 + INFER_BATCH_SIZE)
+                    b22 = torch.from_numpy(np.stack(chunks_22k[b0:b1], axis=0)).to(self.device)
+                    b16 = torch.from_numpy(np.stack(chunks_16k[b0:b1], axis=0)).to(self.device)
+                    crnn_mel = self.crnn_fe(b22) if self.crnn_fe is not None else None
+
+                    for m_idx, key in enumerate(self.active_2d_keys):
+                        model, temps, inp_kind = self.models[key]
+                        if inp_kind == "22k":
+                            logits = model(b22).float().cpu().numpy()
+                        elif inp_kind == "crnn":
+                            logits = model(crnn_mel).float().cpu().numpy()
+                        else:
+                            logits = model(b16).float().cpu().numpy()
+                        if temps is not None:
+                            logits = logits / temps[None, :]
+                        per_2d_batches[m_idx].append(sigmoid(logits).astype(np.float32))
+
+                for m_idx, key in enumerate(self.active_2d_keys):
+                    probs_by_key[key] = np.concatenate(per_2d_batches[m_idx], axis=0)
+
+            if feat_future is not None:
+                x_475 = feat_future.result()
+        finally:
+            if feat_pool is not None:
+                feat_pool.shutdown(wait=True)
+
+        if use_1d and x_475 is not None:
+            assert self.branch_1d is not None
+            probs_by_key.update(self.branch_1d.predict_features(x_475))
+
+        probs_stack = np.stack([probs_by_key[k] for k in self.active_keys], axis=0)  # (M, W, 12)
         fused = fuse_logit_simplex(probs_stack, self.weights_active)  # (W, 12)
         return fused, probs_stack
 

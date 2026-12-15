@@ -23,7 +23,11 @@ def test_health_and_instruments_bilingual():
     assert r.status_code == 200
     body = r.json()
     assert body["max_seconds"] == 10.0
-    assert body["recognizer"] in ("2D Council V2.1 (5/5 models)", "M04_mit_ast")
+    assert body["recognizer"] in (
+        "LLM-Guided Fusion V2.1 (8/8 models)",
+        "LLM-Guided Fusion V2.1 (5/8 models)",
+        "M04_mit_ast",
+    )
     assert body["recognizer_configured"] is True
 
     r2 = client.get("/api/instruments")
@@ -125,14 +129,15 @@ def test_council_recognize_sample_returns_votes_and_confidence():
     assert r.status_code == 200
     rec = r.json()["recognition"]
     assert rec["status"] == "ok"
-    assert len(rec["active_models"]) == 5
+    n_models = len(rec["active_models"])
+    assert n_models in (5, 8)
     assert len(rec["summary"]) >= 1
     top = rec["summary"][0]
     assert top["label"] == "dan_bau"
     assert top["confidence_tier"] in ("high", "medium")
-    assert top["total_models"] == 5
-    assert 0 <= top["models_agree"] <= 5
-    assert top["model_votes"] and len(top["model_votes"]) == 5
+    assert top["total_models"] == n_models
+    assert 0 <= top["models_agree"] <= n_models
+    assert top["model_votes"] and len(top["model_votes"]) == n_models
     all_scores = rec["all_scores"]
     assert len(all_scores) == 12
     assert all_scores[0]["label"] == "dan_bau"

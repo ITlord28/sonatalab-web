@@ -1,9 +1,10 @@
-"""Pure-NumPy Logit-Simplex 2D Council fusion & agreement scoring (V2.1).
+"""Pure-NumPy Logit-Simplex Multimodal Council fusion & agreement scoring (V2.1).
 
 Benchmarked on 120 real multi-instrument ensemble clips (T2):
-- 5-model 2D Council (MIT AST, ConvNeXt-Acoustic, ConvNeXt-Dry, CNN14-SED, AudioCRNN):
-  81.45% Macro-mAP | 68.79% Macro-F1 | 88.89% Class Accuracy
-  (+2.92% mAP / +5.05% F1 over MIT AST solo, +0.38% mAP / +2.23% F1 over full 8-model 1D+2D).
+- Full 8-model Multimodal Council (3x 1D + 5x 2D, exact LLM-Guided Fusion 12x8):
+  81.07% Macro-mAP | 66.56% Macro-F1 | 88.33% Class Accuracy (91.14% T1 mAP).
+- 5-model 2D-only subset (when 1D weights absent or MUSIC_ENABLE_1D=0):
+  81.45% Macro-mAP | 68.79% Macro-F1 | 88.89% Class Accuracy.
 """
 
 from __future__ import annotations
@@ -13,6 +14,12 @@ from typing import Sequence
 
 import numpy as np
 
+COUNCIL_1D_KEYS: tuple[str, ...] = (
+    "M01_resmlp_asl_475",
+    "M01_svm_rbf_475",
+    "M01_lightgbm_475",
+)
+
 COUNCIL_2D_KEYS: tuple[str, ...] = (
     "M02_convnext_dry",
     "M02_convnext_acoustic",
@@ -21,7 +28,12 @@ COUNCIL_2D_KEYS: tuple[str, ...] = (
     "M04_mit_ast",
 )
 
+COUNCIL_8_KEYS: tuple[str, ...] = COUNCIL_1D_KEYS + COUNCIL_2D_KEYS
+
 MODEL_DISPLAY_NAMES: dict[str, str] = {
+    "M01_resmlp_asl_475": "1D ResMLP (ASL)",
+    "M01_svm_rbf_475": "1D SVM-RBF",
+    "M01_lightgbm_475": "1D LightGBM",
     "M02_convnext_dry": "ConvNeXt (DryMix)",
     "M02_convnext_acoustic": "ConvNeXt (Acoustic)",
     "M04_audiocrnn": "AudioCRNN",

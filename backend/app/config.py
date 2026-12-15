@@ -41,6 +41,7 @@ MAX_RECOGNIZE_SECONDS = float(os.environ.get("MUSIC_MAX_RECOGNIZE_SECONDS", "600
 # Raised limit to 250 MB so large audio/video files are accepted smoothly when client fallback occurs
 MAX_UPLOAD_BYTES = int(os.environ.get("MUSIC_MAX_UPLOAD_BYTES", str(250 * 1024 * 1024)))
 RECOGNIZER_KIND = os.environ.get("MUSIC_RECOGNIZER", "council").strip().lower()
+ENABLE_1D_BRANCH = os.environ.get("MUSIC_ENABLE_1D", "1").strip() != "0"
 
 CLASSES = (
     "acoustic_guitar",

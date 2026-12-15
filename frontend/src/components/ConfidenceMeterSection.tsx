@@ -1,15 +1,12 @@
 import React, { useState } from 'react';
-import { BarChart3, ChevronDown, ChevronUp, Info, Play } from 'lucide-react';
+import { BarChart3, ChevronDown, ChevronUp, Info } from 'lucide-react';
 import { useI18n } from '../i18n/I18nContext';
 import type { InstrumentMeter, InstrumentProfile } from '../lib/types';
 
 interface Props {
   allScores: InstrumentMeter[];
   instruments: InstrumentProfile[];
-  clipDurationS?: number;
-  clipOffsetS?: number;
   onSelectInstrument: (id: string) => void;
-  onSeekToTime?: (absSec: number) => void;
 }
 
 const FAMILY_DOT_COLORS: Record<InstrumentProfile['family'], string> = {
@@ -20,20 +17,10 @@ const FAMILY_DOT_COLORS: Record<InstrumentProfile['family'], string> = {
   keyboard: '#4f46e5',
 };
 
-function fmtMMSS(sec: number): string {
-  const s = Math.max(0, Math.floor(sec));
-  const m = Math.floor(s / 60);
-  const r = s % 60;
-  return `${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`;
-}
-
 export const ConfidenceMeterSection: React.FC<Props> = ({
   allScores,
   instruments,
-  clipDurationS = 0,
-  clipOffsetS = 0,
   onSelectInstrument,
-  onSeekToTime,
 }) => {
   const { lang, t } = useI18n();
   const [showAll, setShowAll] = useState(false);
@@ -44,7 +31,6 @@ export const ConfidenceMeterSection: React.FC<Props> = ({
     typeof window !== 'undefined' &&
     new URLSearchParams(window.location.search).get('debug') === '1';
 
-  const isLongClip = clipDurationS > 10.05;
   const instMap = new Map(instruments.map((inst) => [inst.id, inst]));
   const detectedCount = allScores.filter((s) => s.detected).length;
   const defaultLimit = Math.max(detectedCount, 5);
@@ -88,14 +74,6 @@ export const ConfidenceMeterSection: React.FC<Props> = ({
           const dotColor = prof ? FAMILY_DOT_COLORS[prof.family] : 'var(--gold-600)';
           const pct = Math.max(0, Math.min(100, Math.round(item.score * 100)));
           const thrPct = Math.max(0, Math.min(100, Math.round(item.threshold * 100)));
-          const peakPct = Math.max(0, Math.min(100, Math.round(item.max_prob * 100)));
-          const activeWin = item.active_windows ?? 0;
-          const hasLocalPeak =
-            isLongClip &&
-            item.peak_time_s != null &&
-            activeWin >= 2 &&
-            item.max_prob >= item.threshold + 0.1;
-          const absPeakS = hasLocalPeak ? clipOffsetS + (item.peak_time_s ?? 0) : 0;
 
           return (
             <div
@@ -213,37 +191,6 @@ export const ConfidenceMeterSection: React.FC<Props> = ({
                   ) : null}
                 </div>
               </button>
-
-              {hasLocalPeak && (
-                <div style={{ display: 'flex', justifyContent: 'flex-start', paddingLeft: 16 }}>
-                  <button
-                    type="button"
-                    onClick={() => onSeekToTime?.(absPeakS)}
-                    title={t.studio.meterPeakTip.replace('{count}', String(activeWin))}
-                    style={{
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      gap: 4,
-                      padding: '1px 8px',
-                      borderRadius: 99,
-                      border: '1px solid var(--gold-300)',
-                      background: item.detected ? '#fffdf7' : '#ffffff',
-                      color: 'var(--gold-700)',
-                      fontSize: 11.5,
-                      fontWeight: 500,
-                      cursor: onSeekToTime ? 'pointer' : 'default',
-                      fontFamily: 'var(--font-mono)',
-                    }}
-                  >
-                    <Play size={10} fill="currentColor" />
-                    <span>
-                      {t.studio.meterPeakChip
-                        .replace('{pct}', String(peakPct))
-                        .replace('{time}', fmtMMSS(absPeakS))}
-                    </span>
-                  </button>
-                </div>
-              )}
             </div>
           );
         })}
