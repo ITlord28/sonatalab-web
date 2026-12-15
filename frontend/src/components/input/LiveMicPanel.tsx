@@ -8,7 +8,14 @@ interface Props {
   onRecorded: (wavBlob: Blob, filename: string) => void;
 }
 
-export const LiveMicPanel: React.FC<Props> = ({ maxSeconds = 10, onRecorded }) => {
+function fmtClock(sec: number): string {
+  const s = Math.max(0, Math.floor(sec));
+  const m = Math.floor(s / 60);
+  const r = s % 60;
+  return `${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`;
+}
+
+export const LiveMicPanel: React.FC<Props> = ({ maxSeconds = 600, onRecorded }) => {
   const { t } = useI18n();
   const [recording, setRecording] = useState(false);
   const [monitor, setMonitor] = useState(false);
@@ -74,7 +81,13 @@ export const LiveMicPanel: React.FC<Props> = ({ maxSeconds = 10, onRecorded }) =
       });
       streamRef.current = stream;
 
-      const ctx = new AudioContext();
+      let ctx: AudioContext;
+      try {
+        // Request 22.05 kHz directly to cut browser RAM usage by >50% during multi-minute recordings
+        ctx = new AudioContext({ sampleRate: 22050 });
+      } catch {
+        ctx = new AudioContext();
+      }
       ctxRef.current = ctx;
       const src = ctx.createMediaStreamSource(stream);
 
@@ -171,7 +184,7 @@ export const LiveMicPanel: React.FC<Props> = ({ maxSeconds = 10, onRecorded }) =
           >
             <Square size={15} fill="currentColor" />
             <span>
-              {t.studio.micStop} ({elapsed.toFixed(1)}s / {maxSeconds}s)
+              {t.studio.micStop} ({fmtClock(elapsed)} / {fmtClock(maxSeconds)})
             </span>
           </button>
         )}

@@ -26,7 +26,7 @@ import torchaudio
 from scipy.signal.windows import hann as scipy_hann
 
 from ..config import CLASSES, COUNCIL_WEIGHTS_DIR
-from ..schemas import Candidate, RecognitionResult, RecognitionWindow
+from ..schemas import Candidate, InstrumentMeter, RecognitionResult, RecognitionWindow
 from .ast_model import (
     AST_SR,
     MultiLabelAST,
@@ -37,6 +37,7 @@ from .ast_model import (
 from .fusion_math import (
     COUNCIL_2D_KEYS,
     aggregate_window_probs,
+    build_all_instrument_meters,
     fuse_logit_simplex,
     renormalize_subset_weights,
     score_council_agreement,
@@ -47,7 +48,9 @@ logger = logging.getLogger(__name__)
 
 SR_22K = 22050
 N_SAMPLES_22K = 66150
-HOP_22K = 33075  # 1.5 s hop matching 3.0 s window
+HOP_22K = 33075  # 1.5 s hop for clips <= 60s
+HOP_LONG_22K = 66150  # 3.0 s non-overlapping hop for clips > 60s (up to 10 min)
+INFER_BATCH_SIZE = 16  # Caps peak GPU/MPS memory < 0.7 GB even on 10-minute clips
 
 DEFAULT_AUDIO_CFG: dict[str, Any] = {
     "sr": 22050,
@@ -546,28 +549,33 @@ class CouncilV21Recognizer:
     def predict_windows(
         self, chunks_22k: list[np.ndarray], chunks_16k: list[np.ndarray]
     ) -> tuple[np.ndarray, np.ndarray]:
-        """Run every active council model on batches of 3 s windows.
+        """Run every active council model in bounded mini-batches of 3 s windows.
 
         Returns:
             (fused_probs [W, 12], per_model_probs [M, W, 12])
         """
-        b22 = torch.from_numpy(np.stack(chunks_22k, axis=0)).to(self.device)
-        b16 = torch.from_numpy(np.stack(chunks_16k, axis=0)).to(self.device)
-        crnn_mel = self.crnn_fe(b22) if self.crnn_fe is not None else None
+        n_win = len(chunks_22k)
+        per_model_batches: list[list[np.ndarray]] = [[] for _ in self.active_keys]
 
-        per_model: list[np.ndarray] = []
-        for key in self.active_keys:
-            model, temps, inp_kind = self.models[key]
-            if inp_kind == "22k":
-                logits = model(b22).float().cpu().numpy()
-            elif inp_kind == "crnn":
-                logits = model(crnn_mel).float().cpu().numpy()
-            else:
-                logits = model(b16).float().cpu().numpy()
-            if temps is not None:
-                logits = logits / temps[None, :]
-            per_model.append(sigmoid(logits).astype(np.float32))
+        for b0 in range(0, n_win, INFER_BATCH_SIZE):
+            b1 = min(n_win, b0 + INFER_BATCH_SIZE)
+            b22 = torch.from_numpy(np.stack(chunks_22k[b0:b1], axis=0)).to(self.device)
+            b16 = torch.from_numpy(np.stack(chunks_16k[b0:b1], axis=0)).to(self.device)
+            crnn_mel = self.crnn_fe(b22) if self.crnn_fe is not None else None
 
+            for m_idx, key in enumerate(self.active_keys):
+                model, temps, inp_kind = self.models[key]
+                if inp_kind == "22k":
+                    logits = model(b22).float().cpu().numpy()
+                elif inp_kind == "crnn":
+                    logits = model(crnn_mel).float().cpu().numpy()
+                else:
+                    logits = model(b16).float().cpu().numpy()
+                if temps is not None:
+                    logits = logits / temps[None, :]
+                per_model_batches[m_idx].append(sigmoid(logits).astype(np.float32))
+
+        per_model = [np.concatenate(parts, axis=0) for parts in per_model_batches]
         probs_stack = np.stack(per_model, axis=0)  # (M, W, 12)
         fused = fuse_logit_simplex(probs_stack, self.weights_active)  # (W, 12)
         return fused, probs_stack
@@ -576,8 +584,9 @@ class CouncilV21Recognizer:
     def recognize(self, y: np.ndarray, sr: int) -> RecognitionResult:
         wav_22k = _resample_to_16k(y, sr, SR_22K) if sr != SR_22K else y.astype(np.float32, copy=False)
         total_s = len(wav_22k) / SR_22K
+        hop = HOP_LONG_22K if total_s > 60.0 else HOP_22K
         last = max(0, len(wav_22k) - N_SAMPLES_22K)
-        starts = list(range(0, last + 1, HOP_22K))
+        starts = list(range(0, last + 1, hop))
         if starts[-1] != last and (last - starts[-1]) >= SR_22K * 0.4:
             starts.append(last)
 
@@ -634,6 +643,16 @@ class CouncilV21Recognizer:
             classes=self.classes,
             thresholds=self.thresholds,
         )
+        detected_set = {item["label"] for item in scored}
+        all_meters = build_all_instrument_meters(
+            fused_w=fused_w,
+            per_model_w=stack_mw,
+            model_keys=self.active_keys,
+            classes=self.classes,
+            thresholds=self.thresholds,
+            detected_labels=detected_set,
+            window_starts_s=[s0 for s0, _ in spans],
+        )
 
         return RecognitionResult(
             status="ok",
@@ -641,4 +660,5 @@ class CouncilV21Recognizer:
             active_models=list(self.active_keys),
             windows=windows,
             summary=[Candidate(**item) for item in scored],
+            all_scores=[InstrumentMeter(**m) for m in all_meters],
         )

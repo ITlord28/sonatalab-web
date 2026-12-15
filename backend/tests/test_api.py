@@ -96,6 +96,22 @@ def test_fast_recognize_trims_18s_to_10s():
     assert body["recognition"]["status"] == "ok"
 
 
+def test_recognize_accepts_long_slice_over_10s():
+    # Verify /api/recognize supports >10s slices up to 600s via mini-batch inference
+    wav = _wav_bytes(dur_s=24.0, freq_hz=440.0)
+    r = client.post(
+        "/api/recognize",
+        files={"file": ("long_24s.wav", wav, "audio/wav")},
+        data={"start_s": "0.0", "duration_s": "24.0"},
+    )
+    assert r.status_code == 200
+    body = r.json()
+    assert body["audio"]["max_seconds"] == 600.0
+    assert abs(body["audio"]["analyzed_duration_s"] - 24.0) < 0.05
+    assert body["recognition"]["status"] == "ok"
+    assert len(body["recognition"]["all_scores"]) == 12
+
+
 def test_council_recognize_sample_returns_votes_and_confidence():
     r_samples = client.get("/api/samples")
     assert r_samples.status_code == 200
@@ -117,3 +133,10 @@ def test_council_recognize_sample_returns_votes_and_confidence():
     assert top["total_models"] == 5
     assert 0 <= top["models_agree"] <= 5
     assert top["model_votes"] and len(top["model_votes"]) == 5
+    all_scores = rec["all_scores"]
+    assert len(all_scores) == 12
+    assert all_scores[0]["label"] == "dan_bau"
+    assert all_scores[0]["detected"] is True
+    assert 0.0 < all_scores[0]["threshold"] < 1.0
+    assert all_scores[0]["active_windows"] >= 1
+    assert all_scores[0]["peak_time_s"] == 0.0

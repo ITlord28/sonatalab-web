@@ -10,7 +10,7 @@ from fastapi.responses import Response
 
 from ..analysis.pipeline import run_full_analysis
 from ..audio_io import AudioLoadError, load_audio_segment
-from ..config import CLASSES, MAX_SECONDS, SAMPLES_DIR, SR
+from ..config import CLASSES, MAX_RECOGNIZE_SECONDS, MAX_SECONDS, SAMPLES_DIR, SR
 from ..export.midi import build_midi_bytes
 from ..recognition import get_recognizer
 from ..schemas import AnalysisResult, RecognizeResponse
@@ -115,7 +115,7 @@ async def recognize_audio(
             filename=file.filename,
             start_s=start_s,
             duration_s=duration_s,
-            max_seconds=MAX_SECONDS,
+            max_seconds=MAX_RECOGNIZE_SECONDS,
         )
     except AudioLoadError as exc:
         raise HTTPException(
@@ -152,7 +152,7 @@ def recognize_sample(
             filename=filename,
             start_s=start_s,
             duration_s=duration_s,
-            max_seconds=MAX_SECONDS,
+            max_seconds=MAX_RECOGNIZE_SECONDS,
         )
     except AudioLoadError as exc:
         raise HTTPException(

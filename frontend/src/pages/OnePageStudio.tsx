@@ -1,12 +1,13 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Loader2, Mic, Sparkles, Upload } from 'lucide-react';
+import { Loader2, Mic, Sparkles, Upload, X } from 'lucide-react';
 import { useI18n } from '../i18n/I18nContext';
 import { fetchSamples, recognizeAudioFile, recognizeBuiltInSample } from '../lib/api';
-import { sliceAudioBufferToCompactWav } from '../lib/audioTrim';
+import { MAX_RECOGNIZE_SECONDS, sliceAudioBufferToCompactWav } from '../lib/audioTrim';
 import type { InstrumentProfile, RecognizeResponse, SampleGroup } from '../lib/types';
 import { WaveformPlayer } from '../components/WaveformPlayer';
 import { LiveMicPanel } from '../components/input/LiveMicPanel';
 import { DetectedInstrumentsSection } from '../components/DetectedInstrumentsSection';
+import { ConfidenceMeterSection } from '../components/ConfidenceMeterSection';
 
 type InputTab = 'upload' | 'mic';
 
@@ -36,7 +37,9 @@ export const OnePageStudio: React.FC<Props> = ({
   const [activeSample, setActiveSample] = useState<{ clsId: string; filename: string } | null>(null);
 
   const [startS, setStartS] = useState(0);
-  const [endS, setEndS] = useState(10);
+  const [endS, setEndS] = useState(MAX_RECOGNIZE_SECONDS);
+  const [analyzedOffsetS, setAnalyzedOffsetS] = useState(0);
+  const [seekRequest, setSeekRequest] = useState<{ timeS: number; seq: number } | null>(null);
   const [uploadStats, setUploadStats] = useState<string | null>(null);
 
   // Quick sample picker
@@ -50,6 +53,7 @@ export const OnePageStudio: React.FC<Props> = ({
 
   const objectUrlRef = useRef<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const abortRef = useRef<AbortController | null>(null);
 
   const clearObjectUrl = () => {
     if (objectUrlRef.current) {
@@ -88,7 +92,7 @@ export const OnePageStudio: React.FC<Props> = ({
     setDecodedBuffer(null);
     setActiveSample(null);
     setStartS(0);
-    setEndS(10);
+    setEndS(MAX_RECOGNIZE_SECONDS);
     setUploadStats(null);
     setError(null);
     setResponse(null);
@@ -102,53 +106,93 @@ export const OnePageStudio: React.FC<Props> = ({
     setDecodedBuffer(null);
     setActiveSample({ clsId, filename });
     setStartS(0);
-    setEndS(10);
+    setEndS(MAX_RECOGNIZE_SECONDS);
     setUploadStats(null);
     setError(null);
     setResponse(null);
   };
 
+  const handleCancel = () => {
+    abortRef.current?.abort();
+    abortRef.current = null;
+    setLoading(false);
+  };
+
   const handleRecognize = async () => {
     if (!audioBlob && !activeSample) return;
+    abortRef.current?.abort();
+    const ctrl = new AbortController();
+    abortRef.current = ctrl;
     setLoading(true);
     setError(null);
     setUploadStats(null);
     try {
-      const dur = Math.max(0.2, Math.min(10, endS - startS));
-      let res: RecognizeResponse;
+      const sliceStart = startS;
+      const dur = Math.max(0.2, Math.min(MAX_RECOGNIZE_SECONDS, endS - sliceStart));
+      let res!: RecognizeResponse;
 
       if (activeSample) {
         res = await recognizeBuiltInSample(activeSample.clsId, activeSample.filename, {
-          startS,
+          startS: sliceStart,
           durationS: dur,
           lang,
-        });
-      } else if (decodedBuffer) {
-        // Optimize upload: slice ONLY the selected <= 10s audio segment as 22.05 kHz mono WAV (~440 KB max!)
-        const compactWav = await sliceAudioBufferToCompactWav(decodedBuffer, startS, endS);
-        const origSize = audioBlob!.size;
-        if (origSize > compactWav.size * 1.3) {
-          setUploadStats(`${formatSize(origSize)} → ${formatSize(compactWav.size)}`);
-        }
-        const baseName = (audioFilename || 'clip').replace(/\.[^.]+$/, '') + '.wav';
-        res = await recognizeAudioFile(compactWav, baseName, {
-          startS: 0,
-          durationS: dur,
-          lang,
+          signal: ctrl.signal,
         });
       } else {
-        // Fallback for video/audio containers the browser couldn't decode directly: upload and extract on server
-        res = await recognizeAudioFile(audioBlob!, audioFilename || 'media.mp4', {
-          startS,
-          durationS: dur,
-          lang,
-        });
+        const origBlob = audioBlob!;
+        const origName = audioFilename || 'media.wav';
+        const isVideo = /\.(mp4|mov|m4v|mkv|webm|avi)$/i.test(origName) || origBlob.type.startsWith('video/');
+        const shouldPreferDirectUpload = !isVideo && origBlob.size <= 25 * 1024 * 1024;
+
+        let usedCompact = false;
+        if (!shouldPreferDirectUpload && decodedBuffer && decodedBuffer.sampleRate >= 22050) {
+          try {
+            // For heavy files / video containers, slice ONLY [sliceStart..endS] at full 22.05 kHz mono
+            const compactWav = await sliceAudioBufferToCompactWav(
+              decodedBuffer,
+              sliceStart,
+              endS,
+              MAX_RECOGNIZE_SECONDS
+            );
+            if (ctrl.signal.aborted) return;
+            if (isVideo || compactWav.size < origBlob.size) {
+              usedCompact = true;
+              if (origBlob.size > compactWav.size * 1.15) {
+                setUploadStats(`${formatSize(origBlob.size)} → ${formatSize(compactWav.size)}`);
+              }
+              const baseName = origName.replace(/\.[^.]+$/, '') + '.wav';
+              res = await recognizeAudioFile(compactWav, baseName, {
+                startS: 0,
+                durationS: dur,
+                lang,
+                signal: ctrl.signal,
+              });
+            }
+          } catch {
+            usedCompact = false;
+          }
+        }
+
+        if (!usedCompact) {
+          // Upload original compressed audio directly for full-fidelity server-side decoding & slicing
+          res = await recognizeAudioFile(origBlob, origName, {
+            startS: sliceStart,
+            durationS: dur,
+            lang,
+            signal: ctrl.signal,
+          });
+        }
       }
+      setAnalyzedOffsetS(sliceStart);
       setResponse(res);
     } catch (e) {
+      if (e instanceof DOMException && e.name === 'AbortError') return;
       setError(e instanceof Error ? e.message : String(e));
     } finally {
-      setLoading(false);
+      if (abortRef.current === ctrl) {
+        abortRef.current = null;
+        setLoading(false);
+      }
     }
   };
 
@@ -319,23 +363,25 @@ export const OnePageStudio: React.FC<Props> = ({
             </div>
           )}
 
-          {/* Live Mic Area */}
+          {/* Live Mic Area (up to 10 minutes) */}
           {inputTab === 'mic' && (
             <LiveMicPanel
-              maxSeconds={10}
+              maxSeconds={MAX_RECOGNIZE_SECONDS}
               onRecorded={(wavBlob, fname) => loadBlob(wavBlob, fname)}
             />
           )}
 
-          {/* Waveform + Automatic 10s Trim Bar (only appears if audio > 10s) */}
+          {/* Waveform + Flexible Trim Bar (auto-selects full <= 10 min; hidden when <= 10s) */}
           {audioUrl && (
             <WaveformPlayer
               audioUrl={audioUrl}
-              maxSeconds={10}
+              maxSeconds={MAX_RECOGNIZE_SECONDS}
+              trimTriggerSeconds={10}
               startS={startS}
               endS={endS}
+              seekRequest={seekRequest}
               onReadyDuration={(dur, buf) => {
-                setEndS(Math.round(Math.min(10, dur) * 10) / 10);
+                setEndS(Math.round(Math.min(MAX_RECOGNIZE_SECONDS, dur) * 10) / 10);
                 setDecodedBuffer(buf);
               }}
               onRangeChange={(s, e) => {
@@ -348,8 +394,8 @@ export const OnePageStudio: React.FC<Props> = ({
 
           {error && <div className="banner-err">{error}</div>}
 
-          {/* Single Clear CTA */}
-          <div style={{ display: 'flex', justifyContent: 'center', paddingTop: 4 }}>
+          {/* Primary CTA + Cancel during long recognition */}
+          <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 10, paddingTop: 4 }}>
             <button
               type="button"
               className="btn btn-primary"
@@ -360,16 +406,38 @@ export const OnePageStudio: React.FC<Props> = ({
               {loading ? <Loader2 size={18} className="spin" /> : <Sparkles size={18} />}
               <span>{loading ? t.studio.running : t.studio.runBtn}</span>
             </button>
+            {loading && (
+              <button type="button" className="btn btn-soft" onClick={handleCancel} style={{ padding: '12px 16px' }}>
+                <X size={16} />
+                <span>{t.studio.cancelBtn}</span>
+              </button>
+            )}
           </div>
         </section>
 
-        {/* Results: ONLY detected instruments (click any card -> InstrumentModal) */}
+        {/* Results: detected instruments + 12-instrument confidence meter */}
         {response && (
-          <DetectedInstrumentsSection
-            recognition={response.recognition}
-            instruments={instruments}
-            onSelectInstrument={onSelectInstrument}
-          />
+          <>
+            <DetectedInstrumentsSection
+              recognition={response.recognition}
+              instruments={instruments}
+              onSelectInstrument={onSelectInstrument}
+            />
+            {response.recognition.status === 'ok' &&
+              response.recognition.all_scores &&
+              response.recognition.all_scores.length > 0 && (
+                <ConfidenceMeterSection
+                  allScores={response.recognition.all_scores}
+                  instruments={instruments}
+                  clipDurationS={response.audio.analyzed_duration_s}
+                  clipOffsetS={analyzedOffsetS}
+                  onSelectInstrument={onSelectInstrument}
+                  onSeekToTime={(absSec) =>
+                    setSeekRequest((prev) => ({ timeS: absSec, seq: (prev?.seq ?? 0) + 1 }))
+                  }
+                />
+              )}
+          </>
         )}
       </div>
 

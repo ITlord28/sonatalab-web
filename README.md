@@ -28,14 +28,17 @@ Mở trình duyệt tại:
 
 ## 2. Trải nghiệm One Page & Lõi AI Hội đồng 5 Mô hình 2D V2.1
 
-- **Vào web dùng ngay:** Chọn **Nhập tệp âm thanh / video** (`.wav`, `.mp3`, `.m4a`, `.flac`, `.ogg`, `.mp4`, `.mov`, `.webm` — giới hạn tới **250 MB**, trình duyệt tự tách riêng đoạn âm thanh ≤ 10 giây dạng Mono 22,05 kHz chỉ ~440 KB trước khi gửi lên) hoặc **Thu âm / Nghe Live Mic** (tối đa 10 giây).
-- **Thanh chọn đoạn cắt 10 giây tự động:** Khi tải lên tệp dài hơn 10 giây, thanh chọn đoạn cắt tự động hiện ra (kéo vùng vàng trên sóng âm hoặc trượt thanh chọn điểm bắt đầu + chọn nhanh `3s / 5s / 10s` + nghe thử đúng đoạn cắt).
+- **Vào web dùng ngay:** Chọn **Nhập tệp âm thanh / video** (`.wav`, `.mp3`, `.m4a`, `.flac`, `.ogg`, `.mp4`, `.mov`, `.webm` — giới hạn tới **250 MB**, file âm thanh ≤ 25 MB gửi thẳng giữ nguyên chuẩn 22,05 kHz; video/file nặng tự tách phần âm thanh) hoặc **Thu âm / Nghe Live Mic** (tối đa **10 phút** @ 22,05 kHz).
+- **Chọn đoạn linh hoạt (tối đa 10 phút):** Đoạn **≤ 10 giây** tự lấy hết không hiện thanh cắt; đoạn **> 10 giây** mặc định chọn sẵn toàn bộ (≤ 10 phút) kèm khung kéo cắt tùy ý (`10s / 30s / 1p / 3p / Toàn bộ`), ước lượng thời gian xử lý và nút **Hủy**.
 - **Lõi AI Hội đồng 5 mô hình 2D V2.1 (`CouncilV21Recognizer`):**
   - Gồm 5 mô hình bổ trợ thế mạnh theo từng nhóm nhạc cụ: `MIT AST`, `ConvNeXt-Tiny (AcousticMix)`, `ConvNeXt-Tiny (DryMix)`, `PANNs CNN14-BiGRU-SED` và `AudioCRNN`, gộp bằng **Logit-Simplex 12×5** theo từng nhạc cụ.
+  - Chạy **mini-batch 16 cửa sổ** + **adaptive hop** (`1,5s` ≤ 60s, `3,0s` > 60s) + **top-k mean bền vững** chống tràn RAM (OOM) và chống nhiễu đơn khung trên bài dài.
   - Hiệu năng trên **120 clip hòa tấu thật `T2`**: **81,45% Macro-mAP** · **68,79% Macro-F1** · **88,89% Accuracy** *(vượt AST đơn +2,92% mAP / +5,05% F1 và vượt cả bản Full 8 mô hình có nhánh 1D)*.
-  - Tốc độ thực tế trên Apple Silicon MPS: **~107 ms** (đoạn 3s) · **~442 ms** (đoạn 10s).
+  - Tốc độ thực tế trên Apple Silicon MPS: **~107 ms** (3s) · **~442 ms** (10s) · **~4,4s** (55s) · **~15,5s** (trọn 10 phút).
   - Xem tài liệu kiến trúc chi tiết tại [`docs/KIEN_TRUC_HOI_DONG_5_MO_HINH_WEB.md`](docs/KIEN_TRUC_HOI_DONG_5_MO_HINH_WEB.md).
-- **Kết quả gọn & Hộp thoại nổi (Modal):** Chỉ hiển thị danh sách nhạc cụ phát hiện được kèm nhãn độ tin cậy **Chắc chắn / Có thể** (dựa trên mức đồng thuận của 5 mô hình); bấm vào từng thẻ để mở **Modal chi tiết** (ảnh, hiểu nhanh, văn hóa–tác phẩm và nghe thử âm thanh thật).
+- **Kết quả gọn, Bảng Mức độ nhận diện 12 lớp & Hộp thoại nổi (Modal):**
+  - Hiển thị thẻ nhạc cụ phát hiện kèm nhãn độ tin cậy **Chắc chắn / Có thể** (bấm vào thẻ mở **Modal chi tiết**).
+  - Ngay bên dưới là bảng **Mức độ nhận diện nhạc cụ** (thanh % cho đủ 12 lớp kèm **vạch mốc chuẩn xác nhận**, mặc định gọn top 5 + nút mở 12). Với đoạn dài (> 10s), nhạc cụ có đỉnh cục bộ rõ sẽ hiện **chip `Đỉnh XX% · mm:ss`** để bấm tua nghe đúng giây đó trên sóng âm, kèm dòng ghi chú phạm vi 12 lớp trung thực.
 
 ---
 
@@ -53,7 +56,7 @@ Hệ thống mặc định chạy `MUSIC_RECOGNIZER=council` (tự fallback sang
 ## 4. Phát triển & Kiểm thử (cho dev)
 
 ```bash
-# Kiểm thử backend (22 tests)
+# Kiểm thử backend (25 tests)
 cd backend && PYTHONPATH=. ../.venv/bin/pytest -v
 
 # Sửa & build lại Frontend (cần Node.js >= 20)

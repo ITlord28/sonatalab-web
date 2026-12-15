@@ -11,6 +11,7 @@ from app.config import CLASSES, COUNCIL_WEIGHTS_DIR
 from app.recognition.fusion_math import (
     COUNCIL_2D_KEYS,
     aggregate_window_probs,
+    build_all_instrument_meters,
     fuse_logit_simplex,
     renormalize_subset_weights,
     score_council_agreement,
@@ -73,3 +74,43 @@ def test_aggregate_window_probs_single_and_multi():
     multi = np.array([[0.0, 1.0], [1.0, 0.0]], dtype=np.float32)
     # 0.65 * max(1.0) + 0.35 * mean(0.5) = 0.825
     assert np.allclose(aggregate_window_probs(multi), [0.825, 0.825])
+
+
+def test_aggregate_window_probs_long_clip_resists_single_spike():
+    # 200 windows (~10 minutes): class 0 has ONE single noisy spike (0.95),
+    # while class 1 appears genuinely across 8 windows (24s solo).
+    probs = np.full((200, 2), 0.05, dtype=np.float32)
+    probs[77, 0] = 0.95
+    probs[40:48, 1] = 0.90
+
+    agg = aggregate_window_probs(probs)
+    # Single spike must stay well below typical threshold (~0.40)
+    assert agg[0] < 0.20
+    # Genuine 24s solo section must stay strongly detected (> 0.60)
+    assert agg[1] > 0.60
+
+
+def test_build_all_instrument_meters_returns_12_sorted_with_thresholds():
+    fw = np.full((2, 12), 0.12, dtype=np.float32)
+    fw[:, 2] = [0.80, 0.90]  # dan_bau high
+    fw[:, 7] = [0.50, 0.40]  # piano borderline
+    pm = np.stack([fw for _ in range(5)], axis=0)
+    thresholds = np.full(12, 0.45, dtype=np.float32)
+
+    meters = build_all_instrument_meters(
+        fw, pm, COUNCIL_2D_KEYS, list(CLASSES), thresholds, window_starts_s=[0.0, 1.5]
+    )
+    assert len(meters) == 12
+    assert meters[0]["label"] == "dan_bau"
+    assert meters[0]["detected"] is True
+    assert meters[0]["threshold"] == 0.45
+    assert meters[0]["active_ratio"] == 1.0
+    assert meters[0]["active_windows"] == 2
+    assert meters[0]["peak_time_s"] == 1.5
+    assert meters[0]["models_agree"] == 5
+    assert meters[1]["label"] == "piano"
+    assert meters[1]["detected"] is True
+    assert meters[1]["active_ratio"] == 0.5
+    assert meters[1]["active_windows"] == 1
+    assert meters[1]["peak_time_s"] == 0.0
+    assert all(m["detected"] is False for m in meters[2:])

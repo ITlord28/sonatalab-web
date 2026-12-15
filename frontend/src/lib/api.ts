@@ -32,14 +32,14 @@ export async function fetchSamples(): Promise<SampleGroup[]> {
 export async function recognizeAudioFile(
   file: File | Blob,
   filename: string,
-  options: { startS: number; durationS: number; lang: Lang }
+  options: { startS: number; durationS: number; lang: Lang; signal?: AbortSignal }
 ): Promise<RecognizeResponse> {
   const form = new FormData();
   form.append('file', file, filename);
   form.append('start_s', String(options.startS));
   form.append('duration_s', String(options.durationS));
 
-  const res = await fetch('/api/recognize', { method: 'POST', body: form });
+  const res = await fetch('/api/recognize', { method: 'POST', body: form, signal: options.signal });
   if (!res.ok) throw new Error(await parseError(res, options.lang));
   return res.json();
 }
@@ -47,7 +47,7 @@ export async function recognizeAudioFile(
 export async function recognizeBuiltInSample(
   clsId: string,
   filename: string,
-  options: { startS?: number; durationS?: number; lang: Lang }
+  options: { startS?: number; durationS?: number; lang: Lang; signal?: AbortSignal }
 ): Promise<RecognizeResponse> {
   const form = new FormData();
   form.append('cls_id', clsId);
@@ -55,7 +55,7 @@ export async function recognizeBuiltInSample(
   form.append('start_s', String(options.startS ?? 0));
   if (options.durationS) form.append('duration_s', String(options.durationS));
 
-  const res = await fetch('/api/recognize-sample', { method: 'POST', body: form });
+  const res = await fetch('/api/recognize-sample', { method: 'POST', body: form, signal: options.signal });
   if (!res.ok) throw new Error(await parseError(res, options.lang));
   return res.json();
 }

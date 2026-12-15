@@ -147,6 +147,22 @@ class Candidate(BaseModel):
     model_votes: dict[str, float] | None = None
 
 
+class InstrumentMeter(BaseModel):
+    label: str
+    score: float
+    max_prob: float
+    mean_prob: float
+    threshold: float
+    active_ratio: float
+    active_windows: int = 0
+    peak_time_s: float | None = None
+    detected: bool
+    confidence_tier: Literal["high", "medium"] | None = None
+    models_agree: int | None = None
+    total_models: int | None = None
+    model_votes: dict[str, float] | None = None
+
+
 class RecognitionWindow(BaseModel):
     start_s: float
     end_s: float
@@ -160,6 +176,7 @@ class RecognitionResult(BaseModel):
     active_models: list[str] = Field(default_factory=list)
     windows: list[RecognitionWindow] = Field(default_factory=list)
     summary: list[Candidate] = Field(default_factory=list)
+    all_scores: list[InstrumentMeter] = Field(default_factory=list)
     message_vi: str | None = None
     message_en: str | None = None
 

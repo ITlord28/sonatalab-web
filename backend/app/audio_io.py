@@ -78,7 +78,7 @@ def _try_ffmpeg_extract(
             "wav",
             "pipe:1",
         ]
-        proc = subprocess.run(cmd, capture_output=True, timeout=30, check=False)
+        proc = subprocess.run(cmd, capture_output=True, timeout=90, check=False)
         if proc.returncode != 0 or not proc.stdout:
             return None
         with sf.SoundFile(io.BytesIO(proc.stdout)) as f:
@@ -112,7 +112,7 @@ def _try_macos_afconvert(
             tmp_path,
             wav_out,
         ]
-        proc = subprocess.run(cmd, capture_output=True, timeout=30, check=False)
+        proc = subprocess.run(cmd, capture_output=True, timeout=90, check=False)
         if proc.returncode != 0 or not os.path.isfile(wav_out):
             return None
         with sf.SoundFile(wav_out) as f:

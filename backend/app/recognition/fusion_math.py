@@ -87,11 +87,26 @@ def fuse_logit_simplex(
 
 
 def aggregate_window_probs(probs_w_c: np.ndarray) -> np.ndarray:
-    """Blend peak presence (0.65) with mean stability (0.35) across 3s windows."""
+    """Aggregate per-window probabilities into clip-level scores.
+
+    - Short clips (W <= 10, ~<= 15s): 0.65 * max + 0.35 * mean (sensitive to brief entries).
+    - Long clips (W > 10, up to 10 min): 0.70 * mean(top-k windows) + 0.30 * mean(all)
+      where k = max(2, min(8, ceil(0.15 * W))) to reject single-window noise spikes
+      while still capturing instruments appearing in brief solo sections (~6-15s).
+    """
     arr = np.asarray(probs_w_c, dtype=np.float32)
-    if arr.shape[0] == 1:
+    w_count = arr.shape[0]
+    if w_count == 1:
         return arr[0].copy()
-    return (0.65 * np.max(arr, axis=0) + 0.35 * np.mean(arr, axis=0)).astype(np.float32)
+    if w_count <= 10:
+        return (0.65 * np.max(arr, axis=0) + 0.35 * np.mean(arr, axis=0)).astype(np.float32)
+
+    k = max(2, min(8, math.ceil(0.15 * w_count)))
+    # Top-k values along window axis (0) for each class independently
+    part = np.partition(arr, w_count - k, axis=0)[w_count - k :]
+    topk_mean = np.mean(part, axis=0)
+    overall_mean = np.mean(arr, axis=0)
+    return (0.70 * topk_mean + 0.30 * overall_mean).astype(np.float32)
 
 
 def score_council_agreement(
@@ -135,3 +150,80 @@ def score_council_agreement(
             }
         )
     return items
+
+
+def build_all_instrument_meters(
+    fused_w: np.ndarray,
+    per_model_w: np.ndarray | None,
+    model_keys: Sequence[str],
+    classes: Sequence[str],
+    thresholds: np.ndarray,
+    detected_labels: set[str] | None = None,
+    window_starts_s: Sequence[float] | None = None,
+) -> list[dict]:
+    """Build full 12-instrument meter entries (sorted descending by score)."""
+    fw = np.asarray(fused_w, dtype=np.float32)  # (W, C)
+    agg_fused = aggregate_window_probs(fw)
+    max_probs = np.max(fw, axis=0)
+    mean_probs = np.mean(fw, axis=0)
+    peak_indices = np.argmax(fw, axis=0)
+    thr = np.asarray(thresholds, dtype=np.float32)
+
+    n_cls = len(classes)
+    n_models = len(model_keys)
+    majority_needed = max(1, math.ceil(n_models * 0.6)) if n_models > 0 else 1
+
+    agg_per_model: np.ndarray | None = None
+    if per_model_w is not None and n_models > 0:
+        pm = np.asarray(per_model_w, dtype=np.float32)  # (M, W, C)
+        agg_per_model = np.stack([aggregate_window_probs(pm[m]) for m in range(n_models)], axis=0)
+
+    meters: list[dict] = []
+    for i in range(n_cls):
+        lbl = classes[i]
+        score = float(agg_fused[i])
+        t_val = float(thr[i])
+        hits_mask = fw[:, i] >= t_val
+        active_windows = int(np.sum(hits_mask))
+        active_ratio = float(np.mean(hits_mask))
+        peak_idx = int(peak_indices[i])
+        peak_time_s = (
+            round(float(window_starts_s[peak_idx]), 2)
+            if window_starts_s is not None and peak_idx < len(window_starts_s)
+            else None
+        )
+        is_detected = (lbl in detected_labels) if detected_labels is not None else (score >= t_val)
+
+        tier: str | None = None
+        agree: int | None = None
+        total_m: int | None = None
+        votes: dict[str, float] | None = None
+
+        if agg_per_model is not None and n_models > 0:
+            votes = {model_keys[m]: round(float(agg_per_model[m, i]), 4) for m in range(n_models)}
+            agree = sum(1 for m in range(n_models) if float(agg_per_model[m, i]) >= t_val)
+            total_m = n_models
+            if is_detected:
+                is_high = (agree >= majority_needed) or (score >= min(0.95, t_val + 0.18))
+                tier = "high" if is_high else "medium"
+
+        meters.append(
+            {
+                "label": lbl,
+                "score": round(score, 4),
+                "max_prob": round(float(max_probs[i]), 4),
+                "mean_prob": round(float(mean_probs[i]), 4),
+                "threshold": round(t_val, 4),
+                "active_ratio": round(active_ratio, 4),
+                "active_windows": active_windows,
+                "peak_time_s": peak_time_s,
+                "detected": bool(is_detected),
+                "confidence_tier": tier,
+                "models_agree": agree,
+                "total_models": total_m,
+                "model_votes": votes,
+            }
+        )
+
+    meters.sort(key=lambda item: (item["detected"], item["score"]), reverse=True)
+    return meters

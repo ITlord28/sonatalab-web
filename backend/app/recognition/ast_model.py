@@ -22,11 +22,14 @@ from transformers import ASTConfig, ASTForAudioClassification
 from transformers.audio_utils import mel_filter_bank, window_function
 
 from ..config import CLASSES, WEIGHTS_DIR
-from ..schemas import Candidate, RecognitionResult, RecognitionWindow
+from ..schemas import Candidate, InstrumentMeter, RecognitionResult, RecognitionWindow
+from .fusion_math import aggregate_window_probs, build_all_instrument_meters
 
 AST_SR = 16000
 AST_N_SAMPLES = 48000  # 3.0 seconds @ 16 kHz
-AST_HOP_SAMPLES = 24000  # 1.5 seconds hop
+AST_HOP_SAMPLES = 24000  # 1.5 seconds hop for <= 60s
+AST_HOP_LONG_SAMPLES = 48000  # 3.0 seconds hop for > 60s
+AST_BATCH_SIZE = 16
 AST_MAX_LENGTH = 306
 
 
@@ -219,8 +222,9 @@ class ASTRecognizer:
         wav_16k = _resample_to_16k(y, sr, AST_SR)
         total_s = len(wav_16k) / AST_SR
 
+        hop = AST_HOP_LONG_SAMPLES if total_s > 60.0 else AST_HOP_SAMPLES
         last = max(0, len(wav_16k) - AST_N_SAMPLES)
-        starts = list(range(0, last + 1, AST_HOP_SAMPLES))
+        starts = list(range(0, last + 1, hop))
         if starts[-1] != last and (last - starts[-1]) >= AST_SR * 0.4:
             starts.append(last)
 
@@ -241,8 +245,11 @@ class ASTRecognizer:
                 summary=[],
             )
 
-        batch = torch.from_numpy(np.stack(chunks, axis=0)).to(self.device)
-        logits = self.model(batch).float().cpu().numpy()  # (W, 12)
+        logit_parts: list[np.ndarray] = []
+        for b0 in range(0, len(chunks), AST_BATCH_SIZE):
+            batch = torch.from_numpy(np.stack(chunks[b0 : b0 + AST_BATCH_SIZE], axis=0)).to(self.device)
+            logit_parts.append(self.model(batch).float().cpu().numpy())
+        logits = np.concatenate(logit_parts, axis=0)  # (W, 12)
         scaled = logits / self.temperatures[None, :]
         probs = 1.0 / (1.0 + np.exp(-np.clip(scaled, -30.0, 30.0)))  # (W, 12)
 
@@ -264,11 +271,7 @@ class ASTRecognizer:
                 )
             )
 
-        # Clip-level aggregation: blend peak presence (for instruments entering mid-clip) with mean stability
-        if probs.shape[0] == 1:
-            agg = probs[0]
-        else:
-            agg = 0.65 * np.max(probs, axis=0) + 0.35 * np.mean(probs, axis=0)
+        agg = aggregate_window_probs(probs)
 
         detected_ids = [i for i in range(len(self.classes)) if agg[i] >= self.thresholds[i]]
         if not detected_ids:
@@ -281,10 +284,21 @@ class ASTRecognizer:
             Candidate(label=self.classes[i], score=round(float(agg[i]), 4))
             for i in detected_ids
         ]
+        all_meters = build_all_instrument_meters(
+            fused_w=probs,
+            per_model_w=probs[None, :, :],
+            model_keys=["M04_mit_ast"],
+            classes=self.classes,
+            thresholds=self.thresholds,
+            detected_labels={c.label for c in summary},
+            window_starts_s=[s0 for s0, _ in spans],
+        )
 
         return RecognitionResult(
             status="ok",
             model_name="MIT AST (Test mAP 90.6%)",
+            active_models=["M04_mit_ast"],
             windows=windows,
             summary=summary,
+            all_scores=[InstrumentMeter(**m) for m in all_meters],
         )

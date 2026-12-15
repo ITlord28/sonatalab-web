@@ -68,12 +68,29 @@ export interface RecognitionWindow {
   extras: Record<string, number>;
 }
 
+export interface InstrumentMeter {
+  label: string;
+  score: number;
+  max_prob: number;
+  mean_prob: number;
+  threshold: number;
+  active_ratio: number;
+  active_windows?: number;
+  peak_time_s?: number | null;
+  detected: boolean;
+  confidence_tier?: 'high' | 'medium' | null;
+  models_agree?: number | null;
+  total_models?: number | null;
+  model_votes?: Record<string, number> | null;
+}
+
 export interface RecognitionResult {
   status: 'ok' | 'not_configured' | 'error';
   model_name: string | null;
   active_models?: string[];
   windows: RecognitionWindow[];
   summary: Candidate[];
+  all_scores?: InstrumentMeter[];
   message_vi: string | null;
   message_en: string | null;
 }
