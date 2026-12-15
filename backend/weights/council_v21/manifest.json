@@ -1,0 +1,52 @@
+{
+  "version": "v2.1-council",
+  "benchmark_t2": {
+    "macro_map": 81.45,
+    "macro_f1": 68.79,
+    "class_accuracy": 88.89,
+    "clips": 120
+  },
+  "release_base_url": "https://github.com/ITlord28/sonatalab-web/releases/download/v2.1-council",
+  "files": [
+    {
+      "model_key": "M02_convnext_dry",
+      "label": "ConvNeXt-Tiny DryMix V2.1",
+      "filename": "M02_convnext_dry_fp16.pt",
+      "size_bytes": 55995659,
+      "sha256": "ba745bdb417dffce3a6536c9f8f2a2a8626e6a43b1388b5d8f370d42ace47d5f",
+      "url": "https://github.com/ITlord28/sonatalab-web/releases/download/v2.1-council/M02_convnext_dry_fp16.pt"
+    },
+    {
+      "model_key": "M02_convnext_acoustic",
+      "label": "ConvNeXt-Tiny AcousticMix V2.1",
+      "filename": "M02_convnext_acoustic_fp16.pt",
+      "size_bytes": 55995659,
+      "sha256": "3786d36b2bcf7d0e53ac557634735d474e64d2a28438512677ad06197fd76475",
+      "url": "https://github.com/ITlord28/sonatalab-web/releases/download/v2.1-council/M02_convnext_acoustic_fp16.pt"
+    },
+    {
+      "model_key": "M04_audiocrnn",
+      "label": "AudioCRNN V2.1",
+      "filename": "M04_audiocrnn_fp16.pt",
+      "size_bytes": 2934483,
+      "sha256": "5c6bae44741ab7014e5e66b6a6a8076bc47347106256b8ea550c0375a86d0b7a",
+      "url": "https://github.com/ITlord28/sonatalab-web/releases/download/v2.1-council/M04_audiocrnn_fp16.pt"
+    },
+    {
+      "model_key": "M04_cnn14_bigru_sed",
+      "label": "PANNs CNN14-BiGRU-SED V2.1",
+      "filename": "M04_cnn14_bigru_sed_fp16.pt",
+      "size_bytes": 161625399,
+      "sha256": "b105e894d90303a8d34d9be17895878be5e7f3539194a8decbc2e4c472bfa76c",
+      "url": "https://github.com/ITlord28/sonatalab-web/releases/download/v2.1-council/M04_cnn14_bigru_sed_fp16.pt"
+    },
+    {
+      "model_key": "M04_mit_ast",
+      "label": "MIT AST V2.1",
+      "filename": "M04_mit_ast_fp16.pt",
+      "size_bytes": 171224229,
+      "sha256": "ab313182827af1d3ffd405de8684edfd44e4b94cdeb765713cac84d07b17b42e",
+      "url": "https://github.com/ITlord28/sonatalab-web/releases/download/v2.1-council/M04_mit_ast_fp16.pt"
+    }
+  ]
+}

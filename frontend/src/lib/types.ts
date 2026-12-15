@@ -55,6 +55,10 @@ export interface SampleGroup {
 export interface Candidate {
   label: string;
   score: number;
+  confidence_tier?: 'high' | 'medium' | null;
+  models_agree?: number | null;
+  total_models?: number | null;
+  model_votes?: Record<string, number> | null;
 }
 
 export interface RecognitionWindow {
@@ -67,6 +71,7 @@ export interface RecognitionWindow {
 export interface RecognitionResult {
   status: 'ok' | 'not_configured' | 'error';
   model_name: string | null;
+  active_models?: string[];
   windows: RecognitionWindow[];
   summary: Candidate[];
   message_vi: string | null;

@@ -13,6 +13,11 @@ if [[ ! -x "$VENV_PY" ]]; then
   "$VENV_DIR/bin/pip" install -r "$SCRIPT_DIR/backend/requirements.txt"
 fi
 
+if [[ -f "$SCRIPT_DIR/backend/weights/council_v21/manifest.json" ]]; then
+  "$VENV_PY" "$SCRIPT_DIR/backend/scripts/download_weights.py" --quiet || \
+    echo "Canh bao: chua tai duoc trong so V2.1 tu Release, dang dung fallback cuc bo."
+fi
+
 PORT="${PORT:-8010}"
 echo "================================================================"
 echo " SonataLab Demo dang chay tai: http://127.0.0.1:${PORT}"

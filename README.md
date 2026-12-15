@@ -1,4 +1,4 @@
-# SonataLab — Web Demo Nhận diện 12 Nhạc cụ (One Page)
+# SonataLab — Web Demo Nhận diện 12 Nhạc cụ (One Page · Hội đồng 5 Mô hình 2D V2.1)
 
 Ứng dụng web demo **gọn nhẹ, 1 trang duy nhất (One Page for All)**, giao diện sáng trắng – vàng, song ngữ **Việt / Anh `[VI | EN]`** cho đồ án **projectMusic (CT227H · Đại học Cần Thơ)**.
 
@@ -18,31 +18,42 @@ Double-click file `run_demo.bat` (hoặc chạy trong Command Prompt / PowerShel
 run_demo.bat
 ```
 
-Sau đó mở trình duyệt tại: **http://127.0.0.1:8010** *(đổi cổng bằng `PORT=8080 ./run_demo.sh`)*.
+Lần đầu chạy, script sẽ tự tải bộ trọng số FP16 của **Hội đồng 5 mô hình 2D V2.1** từ GitHub Release (`v2.1-council`) và kiểm tra SHA-256 (nếu không có mạng sẽ tự lùi về mô hình `M04_mit_ast` ngoại tuyến đi kèm trong repo).
+
+Mở trình duyệt tại:
+- **Người dùng thường:** **http://127.0.0.1:8010** *(đổi cổng bằng `PORT=8011 ./run_demo.sh`)*
+- **Chế độ trình bày / phản biện (xem phiếu bầu từng mô hình):** **http://127.0.0.1:8010/?debug=1**
 
 ---
 
-## 2. Trải nghiệm One Page & Mô hình AI tích hợp sẵn
+## 2. Trải nghiệm One Page & Lõi AI Hội đồng 5 Mô hình 2D V2.1
 
-- **Vào web dùng ngay:** Chọn **Nhập tệp âm thanh / video** (`.wav`, `.mp3`, `.m4a`, `.flac`, `.ogg`, `.mp4`, `.mov`, `.webm` — giới hạn tới **250 MB**, trình duyệt tự tách riêng đoạn âm thanh ≤ 10 giây dạng Mono 22.05 kHz chỉ ~440 KB trước khi gửi lên để cực nhanh & nhẹ) hoặc **Thu âm / Nghe Live Mic** (tối đa 10 giây).
+- **Vào web dùng ngay:** Chọn **Nhập tệp âm thanh / video** (`.wav`, `.mp3`, `.m4a`, `.flac`, `.ogg`, `.mp4`, `.mov`, `.webm` — giới hạn tới **250 MB**, trình duyệt tự tách riêng đoạn âm thanh ≤ 10 giây dạng Mono 22,05 kHz chỉ ~440 KB trước khi gửi lên) hoặc **Thu âm / Nghe Live Mic** (tối đa 10 giây).
 - **Thanh chọn đoạn cắt 10 giây tự động:** Khi tải lên tệp dài hơn 10 giây, thanh chọn đoạn cắt tự động hiện ra (kéo vùng vàng trên sóng âm hoặc trượt thanh chọn điểm bắt đầu + chọn nhanh `3s / 5s / 10s` + nghe thử đúng đoạn cắt).
-- **Lõi AI hiệu suất cao nhất đã tích hợp sẵn — `M04_mit_ast` (MIT Audio Spectrogram Transformer, Fold 1 tốt nhất):**
-  - Hiệu năng kiểm thử đa nhãn (`mir_12_multilabel_v2`): **Test Macro-mAP 90,62%** (Độc tấu k=1: **96,01%**, Song tấu k=2: **91,60%**, Tam tấu k=3: **85,28%**), **Test Macro-F1 82,19%**, **Đàn Bầu AP 88,96%**.
-  - Chạy **100% ngoại tuyến** (trọng số float16 chia 2 shard đặt sẵn tại `backend/weights/m04_mit_ast/`), hỗ trợ tăng tốc Apple Silicon MPS / NVIDIA CUDA / CPU (~50 ms mỗi đoạn 3s trên MPS).
-- **Kết quả gọn & Hộp thoại nổi (Modal):** Sau khi nhận diện chỉ hiển thị danh sách **các loại nhạc cụ có trong đoạn âm thanh**; bấm vào từng loại để mở **Modal chi tiết** (ảnh, hiểu nhanh cho người mới, văn hóa–tác phẩm và nghe thử âm thanh thật).
+- **Lõi AI Hội đồng 5 mô hình 2D V2.1 (`CouncilV21Recognizer`):**
+  - Gồm 5 mô hình bổ trợ thế mạnh theo từng nhóm nhạc cụ: `MIT AST`, `ConvNeXt-Tiny (AcousticMix)`, `ConvNeXt-Tiny (DryMix)`, `PANNs CNN14-BiGRU-SED` và `AudioCRNN`, gộp bằng **Logit-Simplex 12×5** theo từng nhạc cụ.
+  - Hiệu năng trên **120 clip hòa tấu thật `T2`**: **81,45% Macro-mAP** · **68,79% Macro-F1** · **88,89% Accuracy** *(vượt AST đơn +2,92% mAP / +5,05% F1 và vượt cả bản Full 8 mô hình có nhánh 1D)*.
+  - Tốc độ thực tế trên Apple Silicon MPS: **~107 ms** (đoạn 3s) · **~442 ms** (đoạn 10s).
+  - Xem tài liệu kiến trúc chi tiết tại [`docs/KIEN_TRUC_HOI_DONG_5_MO_HINH_WEB.md`](docs/KIEN_TRUC_HOI_DONG_5_MO_HINH_WEB.md).
+- **Kết quả gọn & Hộp thoại nổi (Modal):** Chỉ hiển thị danh sách nhạc cụ phát hiện được kèm nhãn độ tin cậy **Chắc chắn / Có thể** (dựa trên mức đồng thuận của 5 mô hình); bấm vào từng thẻ để mở **Modal chi tiết** (ảnh, hiểu nhanh, văn hóa–tác phẩm và nghe thử âm thanh thật).
 
 ---
 
-## 3. Đổi sang mô hình khác (tùy chọn)
+## 3. Tải trọng số & Đổi mô hình (tùy chọn)
 
-Hệ thống mặc định chạy `MUSIC_RECOGNIZER=ast` (`M04_mit_ast`). Nếu nhóm muốn thử mô hình khác (hoặc tắt model với `MUSIC_RECOGNIZER=null`), chỉ cần cài đặt `Recognizer` Protocol trong `backend/app/recognition/` và đăng ký tại `backend/app/recognition/__init__.py` — Frontend giữ nguyên 100%.
+```bash
+# Tải lại & kiểm tra SHA-256 trọng số Hội đồng 5 mô hình từ GitHub Release
+python backend/scripts/download_weights.py
+```
+
+Hệ thống mặc định chạy `MUSIC_RECOGNIZER=council` (tự fallback sang `ast` nếu thiếu trọng số Release). Có thể ép chế độ qua biến môi trường: `MUSIC_RECOGNIZER=council|ast|null`.
 
 ---
 
 ## 4. Phát triển & Kiểm thử (cho dev)
 
 ```bash
-# Kiểm thử backend (17 tests)
+# Kiểm thử backend (22 tests)
 cd backend && PYTHONPATH=. ../.venv/bin/pytest -v
 
 # Sửa & build lại Frontend (cần Node.js >= 20)

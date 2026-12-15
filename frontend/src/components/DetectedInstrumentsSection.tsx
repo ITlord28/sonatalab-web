@@ -15,6 +15,14 @@ const PREVIEW_CANDIDATES: Candidate[] = [
   { label: 'sao_truc', score: 0.04 },
 ];
 
+const MODEL_SHORT_LABELS: Record<string, string> = {
+  M04_mit_ast: 'MIT AST',
+  M02_convnext_acoustic: 'ConvNeXt-Ac',
+  M02_convnext_dry: 'ConvNeXt-Dry',
+  M04_cnn14_bigru_sed: 'CNN14-SED',
+  M04_audiocrnn: 'AudioCRNN',
+};
+
 export const DetectedInstrumentsSection: React.FC<Props> = ({
   recognition,
   instruments,
@@ -22,6 +30,10 @@ export const DetectedInstrumentsSection: React.FC<Props> = ({
 }) => {
   const { lang, t } = useI18n();
   const [showPreview, setShowPreview] = useState(false);
+
+  const isDebug =
+    typeof window !== 'undefined' &&
+    new URLSearchParams(window.location.search).get('debug') === '1';
 
   const instMap = new Map(instruments.map((inst) => [inst.id, inst]));
   const isLive = recognition.status === 'ok';
@@ -139,19 +151,40 @@ export const DetectedInstrumentsSection: React.FC<Props> = ({
                 )}
 
                 <div style={{ padding: '14px 16px', display: 'flex', flexDirection: 'column', gap: 8, width: '100%' }}>
-                  <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 8 }}>
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
                     <span style={{ fontWeight: 600, fontSize: 15.5, color: 'var(--ink)' }}>{name}</span>
-                    <span
-                      style={{
-                        fontFamily: 'var(--font-mono)',
-                        fontWeight: 700,
-                        fontSize: 14,
-                        color: 'var(--gold-700)',
-                        flexShrink: 0,
-                      }}
-                    >
-                      {pct}%
-                    </span>
+                    <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6, flexShrink: 0 }}>
+                      {cand.confidence_tier && (
+                        <span
+                          style={{
+                            fontSize: 11.5,
+                            fontWeight: 600,
+                            padding: '2px 8px',
+                            borderRadius: 99,
+                            background:
+                              cand.confidence_tier === 'high' ? '#e7f6ec' : '#fef3c7',
+                            color:
+                              cand.confidence_tier === 'high' ? '#166534' : '#92400e',
+                            border:
+                              cand.confidence_tier === 'high'
+                                ? '1px solid #bbf7d0'
+                                : '1px solid #fde68a',
+                          }}
+                        >
+                          {cand.confidence_tier === 'high' ? t.studio.tierHigh : t.studio.tierMedium}
+                        </span>
+                      )}
+                      <span
+                        style={{
+                          fontFamily: 'var(--font-mono)',
+                          fontWeight: 700,
+                          fontSize: 14,
+                          color: 'var(--gold-700)',
+                        }}
+                      >
+                        {pct}%
+                      </span>
+                    </div>
                   </div>
 
                   <div style={{ height: 6, borderRadius: 99, background: 'var(--surface-alt)', overflow: 'hidden' }}>
@@ -164,6 +197,37 @@ export const DetectedInstrumentsSection: React.FC<Props> = ({
                       }}
                     />
                   </div>
+
+                  {isDebug && cand.model_votes && (
+                    <div
+                      style={{
+                        marginTop: 4,
+                        padding: '8px 10px',
+                        borderRadius: 8,
+                        background: 'var(--surface-alt)',
+                        border: '1px solid var(--border)',
+                        fontSize: 11.5,
+                        color: 'var(--ink-secondary)',
+                        display: 'flex',
+                        flexDirection: 'column',
+                        gap: 4,
+                      }}
+                    >
+                      <div style={{ fontWeight: 600, color: 'var(--ink)' }}>
+                        {cand.models_agree ?? 0}/{cand.total_models ?? Object.keys(cand.model_votes).length}{' '}
+                        {t.studio.debugAgree}
+                      </div>
+                      {Object.entries(cand.model_votes).map(([mk, mv]) => (
+                        <div
+                          key={mk}
+                          style={{ display: 'flex', justifyContent: 'space-between', fontFamily: 'var(--font-mono)' }}
+                        >
+                          <span>{MODEL_SHORT_LABELS[mk] ?? mk}</span>
+                          <span>{Math.round(mv * 100)}%</span>
+                        </div>
+                      ))}
+                    </div>
+                  )}
 
                   {prof && (
                     <div

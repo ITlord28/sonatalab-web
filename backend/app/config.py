@@ -18,6 +18,9 @@ ENRICHMENT_PATH = APP_DIR / "knowledge" / "bilingual_enrichment.json"
 WEIGHTS_DIR = Path(
     os.environ.get("MUSIC_WEIGHTS_DIR", str(BACKEND_DIR / "weights" / "m04_mit_ast"))
 ).resolve()
+COUNCIL_WEIGHTS_DIR = Path(
+    os.environ.get("MUSIC_COUNCIL_WEIGHTS_DIR", str(BACKEND_DIR / "weights" / "council_v21"))
+).resolve()
 
 _default_samples = PARENT_REPO / "dataset" / "standardized"
 _bundled_samples = WEB_ROOT / "demo_samples"
@@ -36,7 +39,7 @@ HOP_LENGTH = 512
 MAX_SECONDS = float(os.environ.get("MUSIC_MAX_SECONDS", "10.0"))
 # Raised limit to 250 MB so large audio/video files are accepted smoothly when client fallback occurs
 MAX_UPLOAD_BYTES = int(os.environ.get("MUSIC_MAX_UPLOAD_BYTES", str(250 * 1024 * 1024)))
-RECOGNIZER_KIND = os.environ.get("MUSIC_RECOGNIZER", "ast").strip().lower()
+RECOGNIZER_KIND = os.environ.get("MUSIC_RECOGNIZER", "council").strip().lower()
 
 CLASSES = (
     "acoustic_guitar",

@@ -23,7 +23,7 @@ def test_health_and_instruments_bilingual():
     assert r.status_code == 200
     body = r.json()
     assert body["max_seconds"] == 10.0
-    assert body["recognizer"] == "M04_mit_ast"
+    assert body["recognizer"] in ("2D Council V2.1 (5/5 models)", "M04_mit_ast")
     assert body["recognizer_configured"] is True
 
     r2 = client.get("/api/instruments")
@@ -94,3 +94,26 @@ def test_fast_recognize_trims_18s_to_10s():
     assert abs(body["audio"]["analyzed_start_s"] - 5.0) < 0.05
     assert abs(body["audio"]["analyzed_duration_s"] - 10.0) < 0.05
     assert body["recognition"]["status"] == "ok"
+
+
+def test_council_recognize_sample_returns_votes_and_confidence():
+    r_samples = client.get("/api/samples")
+    assert r_samples.status_code == 200
+    dan_bau_group = next(g for g in r_samples.json()["groups"] if g["id"] == "dan_bau")
+    fname = dan_bau_group["samples"][0]["filename"]
+
+    r = client.post(
+        "/api/recognize-sample",
+        data={"cls_id": "dan_bau", "filename": fname, "start_s": "0", "duration_s": "3.0"},
+    )
+    assert r.status_code == 200
+    rec = r.json()["recognition"]
+    assert rec["status"] == "ok"
+    assert len(rec["active_models"]) == 5
+    assert len(rec["summary"]) >= 1
+    top = rec["summary"][0]
+    assert top["label"] == "dan_bau"
+    assert top["confidence_tier"] in ("high", "medium")
+    assert top["total_models"] == 5
+    assert 0 <= top["models_agree"] <= 5
+    assert top["model_votes"] and len(top["model_votes"]) == 5

@@ -141,6 +141,10 @@ class L2WindowFeatures(BaseModel):
 class Candidate(BaseModel):
     label: str
     score: float
+    confidence_tier: Literal["high", "medium"] | None = None
+    models_agree: int | None = None
+    total_models: int | None = None
+    model_votes: dict[str, float] | None = None
 
 
 class RecognitionWindow(BaseModel):
@@ -153,6 +157,7 @@ class RecognitionWindow(BaseModel):
 class RecognitionResult(BaseModel):
     status: Literal["ok", "not_configured", "error"]
     model_name: str | None = None
+    active_models: list[str] = Field(default_factory=list)
     windows: list[RecognitionWindow] = Field(default_factory=list)
     summary: list[Candidate] = Field(default_factory=list)
     message_vi: str | None = None

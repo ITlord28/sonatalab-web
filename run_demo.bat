@@ -11,6 +11,10 @@ if not exist "%VENV_PY%" (
     "%VENV_DIR%\Scripts\pip.exe" install -r "%SCRIPT_DIR%backend\requirements.txt"
 )
 
+if exist "%SCRIPT_DIR%backend\weights\council_v21\manifest.json" (
+    "%VENV_PY%" "%SCRIPT_DIR%backend\scripts\download_weights.py" --quiet
+)
+
 if "%PORT%"=="" set PORT=8010
 echo ================================================================
 echo  SonataLab Demo dang chay tai: http://127.0.0.1:%PORT%
